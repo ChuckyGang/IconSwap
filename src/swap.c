@@ -301,17 +301,23 @@ Coll *swap_generic(Swap *s, UBYTE type)
     return c ? c : find_name(s, defname[type], is_hash(defname[type]), type, NULL);
 }
 
-void swap_match(Swap *s, UBYTE generic)
+static void make_buckets(Swap *s)
 {
     ULONG i;
-    UBYTE t;
-    Coll *gen[ICT_TRASH + 1];
     memset(s->bucket, 0, sizeof(s->bucket));
     for (i = s->ncoll; i-- > 0; ) {                        /* backwards: keeps the order */
         Coll *c = s->coll[i];
         c->next = s->bucket[c->hash & 255];
         s->bucket[c->hash & 255] = c;
     }
+}
+
+void swap_match(Swap *s, UBYTE generic)
+{
+    ULONG i;
+    UBYTE t;
+    Coll *gen[ICT_TRASH + 1];
+    make_buckets(s);
     for (t = 0; t <= ICT_TRASH; t++) gen[t] = swap_generic(s, t);
     for (i = 0; i < s->nitem; i++) {
         Item *it = s->item[i];
@@ -547,4 +553,114 @@ out:
     mem_free(d);
     mem_free(path); mem_free(undo); mem_free(rel);
     return done;
+}
+
+/* ---- a pack: GlowIcons only -------------------------------------------------- */
+static BOOL one_entry(void *ud, const char *name, BOOL isdir) { (void)name; (void)isdir; *(BOOL *)ud = TRUE; return FALSE; }
+
+/* Make the drawers of a file's path, from position `from` on.  last: the
+ * drawer of the file before, which mostly is the same one. */
+static BOOL make_dirs(char *path, ULONG from, char *last)
+{
+    ULONG i, l = strlen(path);
+    while (l && path[l - 1] != '/') l--;
+    if (l <= from || (strlen(last) == l && !memcmp(last, path, l))) return TRUE;
+    for (i = from; path[i]; i++)
+        if (path[i] == '/') {
+            BOOL ok;
+            path[i] = 0;
+            ok = plat_mkdir(path);
+            path[i] = '/';
+            if (!ok) return FALSE;
+        }
+    memcpy(last, path, l);
+    last[l] = 0;
+    return TRUE;
+}
+
+static BOOL export_one(const char *src, UBYTE type, char *dst, ULONG from, char *last, char *err, ULONG errsize)
+{
+    Icon ic;
+    ULONG len, outlen;
+    UBYTE *d = plat_load(src, &len), *out = NULL;
+    BOOL ok = FALSE;
+    if (d && icon_parse(&ic, d, len) && (out = icon_export(&ic, type, &outlen)) != NULL) {
+        ok = make_dirs(dst, from, last) && plat_save(dst, out, outlen);
+        if (!ok) why(err, errsize, dst, NULL);
+    } else why(err, errsize, src, d ? GS(MSG_ERR_ICON) : NULL);
+    mem_free(out);
+    mem_free(d);
+    return ok;
+}
+
+/* The same name with the same picture goes in once.  But when the name has
+ * several pictures all of them do: then the drawer says which one is right. */
+static BOOL wanted(Swap *f, const Coll *c)
+{
+    const Coll *o;
+    BOOL before = TRUE, twice = FALSE;
+    for (o = f->bucket[c->hash & 255]; o; o = o->next) {
+        if (o == c) { before = FALSE; continue; }
+        if (o->hash != c->hash || o->type != c->type || is_stricmp(o->name, c->name)) continue;
+        if (o->crc != c->crc) return TRUE;
+        if (before) twice = TRUE;
+    }
+    return !twice;
+}
+
+LONG swap_export(Swap *s, const char *from, char *to, ULONG tosize, ULONG *failed, char *err, ULONG errsize)
+{
+    Swap *f = (Swap *)mem_alloc(sizeof(Swap));
+    char *dst = (char *)mem_alloc(IS_PATHLEN), *last = (char *)mem_alloc(IS_PATHLEN);
+    BOOL used = FALSE;
+    LONG n = -1;
+    ULONG i, top, start;
+    UBYTE t;
+    *failed = 0;
+    err[0] = 0;
+    s->stopped = FALSE;
+    if (!f || !dst || !last) goto out;
+    f->progress = s->progress;
+    f->ud = s->ud;
+    if (!swap_collect(f, from, 0)) { why(err, errsize, from, NULL); goto out; }
+    if (f->stopped) { s->stopped = TRUE; goto out; }
+    if (!f->ncoll) { is_strlcpy(err, GS(MSG_NO_GLOW), errsize); goto out; }
+    if (plat_exists(to)) {
+        if (!plat_scandir(to, one_entry, &used)) { why(err, errsize, to, NULL); goto out; }
+        for (i = 1; used; i++) {                            /* never into something that is there */
+            char name[24];
+            if (i == 1) strcpy(name, "IconPack"); else snprintf(name, sizeof(name), "IconPack%lu", (unsigned long)i);
+            is_join(dst, IS_PATHLEN, to, name);
+            if (!plat_exists(dst)) { is_strlcpy(to, dst, tosize); break; }
+        }
+    }
+    if (!plat_mkdir(to)) { why(err, errsize, to, NULL); goto out; }
+    n = 0;
+    start = strlen(to) + 1;
+    for (t = 1; t <= ICT_TRASH; t++) {
+        if (!s->def[t].path) continue;
+        is_join(dst, IS_PATHLEN, to, defname[t]);
+        if (export_one(s->def[t].path, t, dst, start, last, err, errsize)) n++; else (*failed)++;
+    }
+    top = strlen(from);
+    make_buckets(f);
+    for (i = 0; i < f->ncoll; i++) {
+        Coll *c = f->coll[i];
+        const char *rel = c->path + top;
+        if (*rel == '/') rel++;
+        for (t = 1; t <= ICT_TRASH; t++)                    /* the user's default replaces it */
+            if (s->def[t].path && (!is_stricmp(c->name, defname[t]) ||
+                (t == ICT_DISK && !is_stricmp(c->name, "def_harddisk.info")))) break;
+        if (t <= ICT_TRASH || !wanted(f, c)) continue;
+        if (strlen(to) + strlen(rel) + 2 > IS_PATHLEN) { (*failed)++; continue; }
+        is_join(dst, IS_PATHLEN, to, rel);
+        if (export_one(c->path, c->type, dst, start, last, err, errsize)) n++; else (*failed)++;
+        if (s->progress && !s->progress(s->ud, rel, (ULONG)n)) { s->stopped = TRUE; break; }
+    }
+out:
+    if (n < 0 && !err[0] && !s->stopped) plat_error(err, errsize);
+    if (f) { swap_free(f); mem_free(f); }
+    mem_free(last);
+    mem_free(dst);
+    return n;
 }

@@ -1,8 +1,8 @@
 #ifndef VERSION_H
 #define VERSION_H
 
-#define ICONSWAP_VERNUM   "0.2"
-#define ICONSWAP_VERDATE  "24.12.2026"      /* dd.mm.yyyy, update with VERNUM */
+#define ICONSWAP_VERNUM   "0.3"
+#define ICONSWAP_VERDATE  "25.12.2026"      /* dd.mm.yyyy, update with VERNUM */
 #define ICONSWAP_VERSION  "V" ICONSWAP_VERNUM
 #define ICONSWAP_VERTITLE "IconSwap " ICONSWAP_VERSION
 /* AmigaOS "Version" command string; defined in main.c (kept alive there). */

@@ -6,7 +6,7 @@
  *   [x] Drawers [ ] Programs ...
  *   the old icons, ticked = will be replaced   |  Now    New
  *   [Pick icon...] [Use default] [Tick all] [Untick all]
- *   [Replace] [Undo] [Default icons...] [About...]
+ *   [Replace] [Undo] [Defaults...] [Export...] [About...]
  *   status line
  */
 #ifdef ICONSWAP_HOST
@@ -21,13 +21,13 @@
 
 enum { G_SCROLL = 1, G_FIX, G_FIXCHOOSE, G_ICONS, G_ICONSCHOOSE, G_ICONSADD,
        G_DRAWERS, G_PROGRAMS, G_DOCUMENTS, G_DISKS, G_GENERIC,
-       G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_ABOUT, G_DEFAULTS };
+       G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_ABOUT, G_DEFAULTS, G_EXPORT };
 
 struct Gui {
     Env  *e;
     Swap *s;
     List_ l;
-    struct Gadget *gl, *g_fix, *g_icons, *g_gad[G_DEFAULTS + 1];
+    struct Gadget *gl, *g_fix, *g_icons, *g_gad[G_EXPORT + 1];
     Item **row;                         /* the icons of the chosen kinds */
     LONG  cur, anchor;
     UBYTE kinds;
@@ -195,7 +195,7 @@ static void busy(struct Gui *g, BOOL on)
 {
     LONG i;
     g->tick = 0;
-    for (i = 0; i <= G_DEFAULTS; i++) gad_set(g->g_gad[i], g->l.w, GA_Disabled, on);
+    for (i = 0; i <= G_EXPORT; i++) gad_set(g->g_gad[i], g->l.w, GA_Disabled, on);
     if (!on) buttons(g);
 #ifndef ICONSWAP_HOST
     {
@@ -354,6 +354,34 @@ static void replace(struct Gui *g)
     result(g, MSG_REPLACED, n, failed, err);
 }
 
+static void export_pack(struct Gui *g)
+{
+    static char last[IS_PATHLEN];
+    char from[IS_PATHLEN], to[IS_PATHLEN], err[300], b[IS_PATHLEN + 300];
+    ULONG failed;
+    LONG n;
+    is_strlcpy(from, g->fix, sizeof(from));
+    if (!pick_dir(g->e, GS(MSG_TITLE_EXPORT), from, sizeof(from))) return;
+    is_strlcpy(to, last, sizeof(to));
+    if (!pick_dir(g->e, GS(MSG_TITLE_EXPORT_TO), to, sizeof(to))) return;
+    is_strlcpy(last, to, sizeof(last));
+    busy(g, TRUE);
+    n = swap_export(g->s, from, to, sizeof(to), &failed, err, sizeof(err));
+    busy(g, FALSE);
+    if (n < 0) {
+        if (err[0]) ask(g->l.w, err, GS(MSG_OK));
+        set_status(g, g->s->stopped ? GS(MSG_STOPPED) : "");
+        return;
+    }
+    if (failed) {
+        snprintf(b, sizeof(b), GS(MSG_FAILED), (unsigned long)failed, err);
+        ask(g->l.w, b, GS(MSG_OK));
+    }
+    snprintf(b, sizeof(b), GS(MSG_EXPORTED), (unsigned long)n, to);
+    if (g->s->stopped) { is_strlcat(b, " ", sizeof(b)); is_strlcat(b, GS(MSG_STOPPED), sizeof(b)); }
+    set_status(g, b);
+}
+
 static void undo(struct Gui *g)
 {
     char err[300];
@@ -467,15 +495,16 @@ static void gadget(struct Gui *g, struct Gadget *gad)
     case G_UNDO:    undo(g); break;
     case G_ABOUT:   about(g); break;
     case G_DEFAULTS: defaults(g); break;
+    case G_EXPORT:   export_pack(g); break;
     }
 }
 
 static BOOL build(struct Gui *g)
 {
     static const LONG kl[5] = { MSG_DRAWERS, MSG_PROGRAMS, MSG_DOCUMENTS, MSG_DISKS, MSG_GENERIC };
-    static const LONG bl[8] = { MSG_BTN_PICK, MSG_BTN_GENERIC, MSG_BTN_TICKALL, MSG_BTN_UNTICKALL,
-                                MSG_BTN_REPLACE, MSG_BTN_UNDO, MSG_BTN_DEFAULTS, MSG_BTN_ABOUT };
-    static const UBYTE id[8] = { G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_DEFAULTS, G_ABOUT };
+    static const LONG bl[9] = { MSG_BTN_PICK, MSG_BTN_GENERIC, MSG_BTN_TICKALL, MSG_BTN_UNTICKALL,
+                                MSG_BTN_REPLACE, MSG_BTN_UNDO, MSG_BTN_DEFAULTS, MSG_BTN_EXPORT, MSG_BTN_ABOUT };
+    static const UBYTE id[9] = { G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_DEFAULTS, G_EXPORT, G_ABOUT };
     Env *e = g->e;
     struct Gadget *p;
     LONG x0 = e->bl + PAD, right, x, y, bh = e->fh + 4, lw, cw, aw, i, bw, wh, by, ch = bh < 11 ? 11 : bh;
@@ -509,9 +538,9 @@ static BOOL build(struct Gui *g)
 
     g->statusy = wh - e->bb - PAD - e->fh;
     by = g->statusy - 2 * (bh + PAD);
-    for (i = 0; i < 8; i++) {
-        LONG k = i & 3;
-        bw = (right - x0 - 3 * PAD) / 4;
+    for (i = 0; i < 9; i++) {
+        LONG n = i < 4 ? 4 : 5, k = i < 4 ? i : i - 4;
+        bw = (right - x0 - (n - 1) * PAD) / n;
         p = g->g_gad[id[i]] = mk(e, p, BUTTON_KIND, GS(bl[i]), id[i], PLACETEXT_IN,
                  x0 + k * (bw + PAD), by + (i < 4 ? 0 : bh + PAD), bw, bh, GA_Disabled, i < 6, 0, 0, 0, 0);
     }

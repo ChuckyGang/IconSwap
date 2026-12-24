@@ -10,6 +10,10 @@ IconSwap goes through all icons on a disk, finds the old plain ones, and
 gives them the picture of a GlowIcon.  It shows the old and the new picture
 side by side before anything is changed.
 
+The archive is called IconSwapGlow because there is an older, different
+IconSwap in gfx/conv, by Uwe Roehm. That one swaps icon colours between
+the 1.3 and 2.0 styles.
+
 
 HOW IT WAS MADE
 
@@ -27,6 +31,8 @@ WHAT IT DOES
     icons at once.
   - Changes only the picture: position, window, tooltypes and default
     tool stay.
+  - Exports the GlowIcons of a disk as a pack for your other Amigas:
+    icons only, without tooltypes or other settings.
   - Undo puts the old icons back.
   - Everything can also be done from the Shell.
   - Localised through locale.library (translation template included).
@@ -46,6 +52,11 @@ INSTALLATION
 SOURCE AND BUG REPORTS
 
  https://github.com/ChuckyGang/IconSwap
+
+
+HISTORY
+
+ 0.3  First version on Aminet.
 
 
 LICENCE

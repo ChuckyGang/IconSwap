@@ -101,8 +101,17 @@ void  pic_free(Pic *p);
 
 /* A new .info file: everything of `base` with the picture of `pic`. */
 UBYTE *icon_swap(const Icon *base, const Icon *pic, ULONG *len);
+/* Only the picture and the type: nothing of what the icon was set to. */
+UBYTE *icon_export(const Icon *pic, UBYTE type, ULONG *len);
 /* Of the picture only: the same picture gives the same number. */
 ULONG icon_piccrc(const Icon *ic);
+
+/* ---- swap.c: the pack ---------------------------------------------------- */
+struct Swap;
+/* All GlowIcons below from, and the user's default icons, into a drawer:
+ * `to` if it is new or empty, else a new drawer IconPack in it (then `to`
+ * is changed to that).  Returns how many, -1 = nothing done, see err. */
+LONG swap_export(struct Swap *s, const char *from, char *to, ULONG tosize, ULONG *failed, char *err, ULONG errsize);
 
 /* ---- swap.c --------------------------------------------------------------- */
 #define K_DRAWERS   1

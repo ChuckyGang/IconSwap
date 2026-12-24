@@ -4,6 +4,7 @@
  *   IconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>] [LIST]
  *   IconSwap <disk or drawer> FROM=<GlowIcons> REPLACE
  *   IconSwap <disk or drawer> UNDO
+ *   IconSwap <disk or drawer> EXPORT=<drawer>
  *
  * Without DRAWERS, PROGRAMS, DOCUMENTS or DISKS it is drawers only.
  * DEFAULTS uses the default icon of the kind where no name matches,
@@ -23,9 +24,9 @@
 #include "version.h"
 #include "locale_support.h"
 
-#define TEMPLATE "WHERE,FROM/K,FROM2/K,LIST/S,REPLACE/S,UNDO/S,DRAWERS/S,PROGRAMS/S,DOCUMENTS/S,DISKS/S,DEFAULTS/S,NEWICONS/S,QUIET/S"
+#define TEMPLATE "WHERE,FROM/K,FROM2/K,LIST/S,REPLACE/S,UNDO/S,DRAWERS/S,PROGRAMS/S,DOCUMENTS/S,DISKS/S,DEFAULTS/S,NEWICONS/S,QUIET/S,EXPORT/K"
 enum { A_WHERE, A_FROM, A_FROM2, A_LIST, A_REPLACE, A_UNDO, A_DRAWERS, A_PROGRAMS, A_DOCUMENTS, A_DISKS,
-       A_DEFAULTS, A_NEWICONS, A_QUIET, A_COUNT };
+       A_DEFAULTS, A_NEWICONS, A_QUIET, A_EXPORT, A_COUNT };
 
 static void outf(const char *fmt, ...)
 {
@@ -65,7 +66,7 @@ LONG cli_run(void)
     if (!rda) return usage();
     for (i = 0, n = 0; i < A_COUNT; i++) if (a[i]) n++;
     if (!n) { FreeArgs(rda); return CLI_NO_ARGS; }
-    if (!a[A_WHERE] || (!a[A_UNDO] && !a[A_FROM] && !a[A_DEFAULTS])) { FreeArgs(rda); return usage(); }
+    if (!a[A_WHERE] || (!a[A_UNDO] && !a[A_EXPORT] && !a[A_FROM] && !a[A_DEFAULTS])) { FreeArgs(rda); return usage(); }
 
     s = (Swap *)mem_alloc(sizeof(Swap));
     if (!s) { FreeArgs(rda); return RETURN_FAIL; }
@@ -79,6 +80,16 @@ LONG cli_run(void)
             outf(GS(MSG_UNDONE), (unsigned long)n); outf("\n");
             if (failed) { outf(GS(MSG_FAILED), (unsigned long)failed, err); outf("\n"); rc = RETURN_ERROR; }
         }
+        goto done;
+    }
+    if (a[A_EXPORT]) {
+        char to[IS_PATHLEN];
+        is_strlcpy(to, (const char *)a[A_EXPORT], sizeof(to));
+        n = swap_export(s, (const char *)a[A_WHERE], to, sizeof(to), &failed, err, sizeof(err));
+        if (n >= 0) { outf(GS(MSG_EXPORTED), (unsigned long)n, to); outf("\n"); }
+        else if (err[0]) { outf("%s\n", err); rc = RETURN_ERROR; }
+        if (s->stopped) { outf("%s\n", GS(MSG_STOPPED)); rc = RETURN_WARN; }
+        if (failed) { outf(GS(MSG_FAILED), (unsigned long)failed, err); outf("\n"); rc = RETURN_ERROR; }
         goto done;
     }
     if (a[A_DRAWERS])   kinds |= K_DRAWERS;

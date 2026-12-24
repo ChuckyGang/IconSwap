@@ -57,7 +57,7 @@ MSG_CLI_SUM
 ;
 ; Shell help. %s = program name and version. Keep the key words.
 MSG_CLI_USAGE
-%s - gives old icons the picture of a GlowIcon\nIconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwap <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwap <disk or drawer> UNDO                               take the last change back\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwap: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwap opens its window.\nhttps://github.com/ChuckyGang/IconSwap\n
+%s - gives old icons the picture of a GlowIcon\nIconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwap <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwap <disk or drawer> UNDO                               take the last change back\nIconSwap <disk or drawer> EXPORT=<drawer>                    save its GlowIcons as a pack\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwap: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwap opens its window.\nhttps://github.com/ChuckyGang/IconSwap\n
 ;
 ;--------------------------------------------------------------------------
 ; Main window
@@ -151,7 +151,7 @@ MSG_PICK_FIRST
 Nothing found for this icon. Use "Pick icon..." or "Use default".
 ;
 MSG_NO_GENERIC
-No default icon for some of them. "Default icons..." is where you set them.
+No default icon for some of them. "Defaults..." is where you set them.
 ;
 ; %s = program name and version, %s = build date. Keep the address.
 MSG_ABOUT
@@ -211,7 +211,7 @@ Cannot write %s: %s
 ;
 ; button in the main window, and the window it opens
 MSG_BTN_DEFAULTS
-Default icons...
+Defaults...
 ;
 MSG_TITLE_DEFAULTS
 Default icons
@@ -234,4 +234,18 @@ MSG_FILLED
 ;
 MSG_FILLED_NONE
 No more def_ icons found there. Use "Choose..." to pick them yourself.
+;
+; button: save all GlowIcons of a disk in a drawer, and its two windows
+MSG_BTN_EXPORT
+Export...
+;
+MSG_TITLE_EXPORT
+Export the GlowIcons of...
+;
+MSG_TITLE_EXPORT_TO
+Save the pack in...
+;
+; %lu = how many, %s = the drawer
+MSG_EXPORTED
+%lu GlowIcons saved in %s
 ;

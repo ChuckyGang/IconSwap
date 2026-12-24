@@ -151,9 +151,9 @@ lha:
 # Both files for Aminet. The version comes from version.h.
 aminet: all
 	@mkdir -p out/aminet
-	@$(MAKE) --no-print-directory lha LHA=out/aminet/IconSwap.lha
+	@$(MAKE) --no-print-directory lha LHA=out/aminet/IconSwapGlow.lha
 	@v=$$(sed -n 's/^#define ICONSWAP_VERNUM *"\(.*\)".*/\1/p' src/version.h); \
-	  test -n "$$v" && sed "s/@VERSION@/$$v/" support/aminet/IconSwap.readme >out/aminet/IconSwap.readme
+	  test -n "$$v" && sed "s/@VERSION@/$$v/" support/aminet/IconSwapGlow.readme >out/aminet/IconSwapGlow.readme
 
 .PHONY: lha aminet
 

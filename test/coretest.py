@@ -164,6 +164,22 @@ def synthetic():
             assert parse(z['Tools.info'])[1]['size'][:4] == (struct.pack('>HH', 40, 40) if a1 else struct.pack('>HH', 50, 50))
             undo(fix, b)
         run(fix, 'FROM=' + g, *ALL, 'DEFAULTS', 'NEWICONS', 'REPLACE'); assert snap(fix) == c2
+        # a pack: GlowIcons only, no settings, the user's default first, never into something that is there
+        src = os.path.join(tmp, 'src'); pack = os.path.join(tmp, 'pack')
+        put(src, 'A/Ed.info', icon(3, 30, 30, glow=3, tools=[b'PASSWORD=x'], deftool=b'Work:Secret', second=True)); put(src, 'A/Ed', b'program')
+        put(src, 'B/Ed.info', icon(3, 30, 30, glow=3)); put(src, 'A/Doc.info', icon(4, 20, 20, glow=5)); put(src, 'B/Doc.info', icon(4, 20, 20, glow=5))
+        put(src, 'C/Doc.info', icon(4, 20, 20, glow=6)); put(src, 'Dr.info', icon(2, 21, 21, glow=8)); put(src, 'Plain.info', icon(2))
+        put(src, 'S/def_drawer.info', icon(2, 40, 40, glow=9)); put(src, 'S/def_tool.info', icon(3, 40, 40, glow=9)); s0 = snap(src)
+        assert '7 GlowIcons' in run(src, 'EXPORT=' + pack, env=defs); z = snap(pack)
+        eds = [n for n in z if n.endswith('Ed.info')]; assert len(eds) == 1 and len(z) == 7, sorted(z)
+        assert {n for n in z if n not in eds} == {'A/Doc.info', 'B/Doc.info', 'C/Doc.info', 'Dr.info', 'S/def_tool.info', 'def_drawer.info'}
+        for n, d in z.items():
+            k, p2 = parse(d); assert b'PASSWORD' not in d and b'Secret' not in d and not k['tools'] and not k['deftool'] and p2['form'], n
+            assert k['pos'] == bytes([128, 0, 0, 0] * 2) and (k['type'] != 2 or k['drawer'] and k['d2'] == bytes(6)), (n, k)
+        k, p2 = parse(z['def_drawer.info']); assert k['type'] == 2 and p2['size'][:4] == struct.pack('>HH', 50, 50)
+        run(src, 'EXPORT=' + pack, env=defs); assert snap(os.path.join(pack, 'IconPack')) == z and all(snap(pack)[n] == z[n] for n in z)
+        run(src, 'EXPORT=' + pack); assert os.path.isdir(os.path.join(pack, 'IconPack2')) and snap(src) == s0
+        run(src + '/B/Nothing', 'EXPORT=' + pack, rc=10); run(src, 'EXPORT=/nonexistent/a/b', rc=10)
         # moved on Workbench since: undo gives the picture back, not the old place
         p = os.path.join(fix, 'Tools.info'); d = bytearray(a['Tools.info']); d[58:66] = struct.pack('>II', 77, 88)
         open(p, 'wb').write(d); run(fix, 'UNDO')

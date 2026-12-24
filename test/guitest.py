@@ -54,6 +54,9 @@ for size in ('800x600', '640x256'):
     assert rd(defs, 'def_tool.info') == rd(g, 'Ed.info')
     gui(tmp, size, start[:2] + key + ['gadid 13', 'gadid 19', 'gadid 12', 'esc', 'wclick 60 100', 'gadid %d' % REPLACE])
     assert os.listdir(defs) == ['def_tool.info'] and c.snap(fix) == before
+    # export: from, to; the new drawer IconPack in a drawer that is not empty
+    gui(tmp, size, start[:2] + ['gadid 20', 'set 2 ' + g, 'set 2 ' + tmp])
+    assert sorted(c.snap(os.path.join(tmp, 'IconPack'))) == ['A.info', 'Ed.info', 'def_drawer.info', 'def_tool.info']
     # cancel, about, empty choices, quit
     gui(tmp, size, start + ['gadid %d' % PICK, 'expect Now', ] if 0 else start + key + ['gadid %d' % PICK, 'expect Pick an icon', 'esc',
         'gadid %d' % GENERIC, 'gadid %d' % TICKALL, 'gadid 18', 'expect github.com/ChuckyGang/IconSwap', 'esc', 'wclick 9 5'])

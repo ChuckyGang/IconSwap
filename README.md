@@ -41,7 +41,7 @@ What an icon gets:
 IconSwap comes without icons of its own. You choose which ones are your
 defaults, and it remembers them:
 
-* **Default icons...** shows them, one for each kind. **Choose...** picks one from
+* **Defaults...** shows them, one for each kind. **Choose...** picks one from
   the collection as pictures, **Clear** removes it.
 * **Fill the empty ones from...** looks through a drawer or disk, for example a
   Workbench with GlowIcons, and takes the default icons it has (`def_drawer`,
@@ -57,6 +57,22 @@ copy a GlowIcon there yourself, with one of these names:
 
 With a default set you do not need a collection at all. Without one, the
 `def_drawer`, `def_tool`... of the collection is used if it has it.
+
+## Exporting a pack
+
+**Export...** saves all GlowIcons of a disk or drawer in a drawer of their own, to
+use on another Amiga: choose that drawer under **Icons** there. First choose
+where the icons are, then where to save them. IconSwap never writes over
+anything: if the drawer you choose is not empty, it makes a new drawer `IconPack`
+in it.
+
+A pack holds icon files only, no programs or documents. Tooltypes, default
+tools, positions and window sizes are left out, so nothing private goes along.
+Your default icons are in it too, as `def_drawer.info` and so on. An icon that is
+there many times with the same name and picture is saved once.
+
+The pictures still belong to those who drew them: the icons of AmigaOS, for
+example, are not free to pass on. Ask before you publish a pack.
 
 ## What changes, and what does not
 
@@ -87,6 +103,7 @@ in the same file.
 IconSwap SYS: FROM=Work:GlowIcons                     show what would change
 IconSwap SYS: FROM=Work:GlowIcons DEFAULTS REPLACE    change it
 IconSwap SYS: UNDO                                    take the last change back
+IconSwap SYS: EXPORT=Work:MyPack                      save its GlowIcons as a pack
 ```
 
 `DRAWERS` (default), `PROGRAMS`, `DOCUMENTS` and `DISKS` choose the kinds,

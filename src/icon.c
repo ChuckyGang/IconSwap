@@ -388,6 +388,27 @@ UBYTE *icon_swap(const Icon *base, const Icon *pic, ULONG *plen)
     return out;
 }
 
+UBYTE *icon_export(const Icon *pic, UBYTE type, ULONG *len)
+{
+    /* struct DrawerData with an ordinary window, then the OS 2 part */
+    static const UBYTE win[62] = {
+        0,50, 0,30, 1,144, 0,100, 255,255, 0,0,0,0, 2,64,2,127, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
+        0,90, 0,40, 127,255, 127,255, 0,1 };
+    UBYTE d[DO_SIZE + 62];
+    BOOL drawer = type == ICT_DRAWER || type == ICT_DISK || type == ICT_TRASH;
+    Icon base;
+    memset(d, 0, sizeof(d));
+    d[0] = 0xE3; d[1] = 0x10; d[3] = 1;
+    d[21] = 1; d[19] = 3;                                    /* gadget: BOOLGADGET, RELVERIFY | IMMEDIATE */
+    d[DO_USERDATA + 3] = 1;
+    d[DO_TYPE] = type;
+    d[58] = d[62] = 0x80;                                     /* no position */
+    d[76] = 0x10;                                             /* stack 4096 */
+    if (drawer) { wl(d + DO_DRAWER, 1); memcpy(d + DO_SIZE, win, sizeof(win)); }
+    if (!icon_parse(&base, d, drawer ? sizeof(d) : DO_SIZE)) return NULL;
+    return icon_swap(&base, pic, len);
+}
+
 ULONG icon_piccrc(const Icon *ic)
 {
     if (ic->form.len) return is_crc32(0, ic->d + ic->form.off, ic->form.len);
