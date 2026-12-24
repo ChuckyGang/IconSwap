@@ -1,0 +1,209 @@
+# IconSwap - gives old icons the picture of a GlowIcon, AmigaOS 3.0+
+#
+# Toolchains supported (auto-detected, override with TOOLCHAIN=...):
+#   bartman - m68k-amiga-elf-gcc (Bartman/Abyss VSCode extension), ELF + elf2hunk
+#   bebbo   - m68k-amigaos-gcc   (Bebbo's amiga-gcc), native hunk output
+#
+#   make                      Amiga binary (out/IconSwap)
+#   make linux                native Linux CLI (host/iconswap)
+#   make linux-gui            native Linux window (host/iconswap-gui), needs libsdl2-dev
+#   make TOOLCHAIN=bebbo AMIGA=/opt/amiga
+#   make TOOLCHAIN=bartman BARTMAN=/path/to/bartman/bin/linux
+
+BARTMAN ?= $(lastword $(sort $(wildcard $(HOME)/.vscode/extensions/bartmanabyss.amiga-debug-*/bin/linux)))
+AMIGA   ?= /opt/amiga
+
+ifeq ($(origin TOOLCHAIN),undefined)
+  ifneq ($(wildcard $(BARTMAN)/opt/bin/m68k-amiga-elf-gcc),)
+    TOOLCHAIN := bartman
+  else ifneq ($(wildcard $(AMIGA)/bin/m68k-amigaos-gcc),)
+    TOOLCHAIN := bebbo
+  else
+    TOOLCHAIN := bartman
+  endif
+endif
+
+program = out/IconSwap
+
+ifeq ($(TOOLCHAIN),bartman)
+  CC       := $(BARTMAN)/opt/bin/m68k-amiga-elf-gcc
+  AS       := $(BARTMAN)/opt/bin/m68k-amiga-elf-as
+  OBJDUMP  := $(BARTMAN)/opt/bin/m68k-amiga-elf-objdump
+  ELF2HUNK := $(BARTMAN)/elf2hunk
+  SDKDIR   := $(BARTMAN)/opt/m68k-amiga-elf/sys-include
+
+  TC_CCFLAGS     := -nostdlib
+  TC_LDFLAGS     := -Wl,--emit-relocs,--gc-sections,-Ttext=0,-Map=$(program).map
+  TC_SUPPORT_OBJ := obj/gcc8_c_support.o obj/gcc8_a_support.o
+  NEED_ELF2HUNK  := 1
+else ifeq ($(TOOLCHAIN),bebbo)
+  CC       := $(AMIGA)/bin/m68k-amigaos-gcc
+  AS       := $(AMIGA)/bin/m68k-amigaos-as
+  OBJDUMP  := $(AMIGA)/bin/m68k-amigaos-objdump
+  STRIP    := $(AMIGA)/bin/m68k-amigaos-strip
+  SDKDIR   := $(AMIGA)/m68k-amigaos/ndk-include
+
+  TC_CCFLAGS     := -noixemul
+  TC_LDFLAGS     := -noixemul -Wl,--gc-sections,-Map=$(program).map
+  TC_SUPPORT_OBJ :=
+  NEED_ELF2HUNK  := 0
+else
+  $(error Unknown TOOLCHAIN '$(TOOLCHAIN)' - use bartman or bebbo)
+endif
+
+# -Os like AmiPart: everything heavy here is disk-bound.
+# -fno-tree-loop-distribute-patterns: without it gcc turns the byte loops
+# in the freestanding strlen/memset into calls to themselves.
+CCFLAGS = -g -MP -MMD -m68000 -Os $(TC_CCFLAGS) \
+          -Wall -Wextra -Wno-unused-function -Wno-volatile-register-var \
+          -Wno-pointer-sign -Wno-stringop-truncation \
+          -DNO_INLINE_STDARG \
+          -fomit-frame-pointer -fno-tree-loop-distribution \
+          -fno-tree-loop-distribute-patterns -fno-builtin \
+          -fno-exceptions -ffunction-sections -fdata-sections \
+          -Isrc -I$(SDKDIR)
+
+ASFLAGS = -mcpu=68000 -g --register-prefix-optional -I$(SDKDIR)
+LDFLAGS = $(TC_LDFLAGS)
+
+$(shell mkdir -p obj out)
+
+# Wipe stale objects when the toolchain changes (the .o files don't record
+# which compiler made them; mixing Bebbo and Bartman objects links garbage).
+TC_STAMP := obj/.toolchain
+ifneq ($(shell cat $(TC_STAMP) 2>/dev/null),$(TOOLCHAIN))
+  $(info Toolchain changed -> $(TOOLCHAIN); clearing stale objects)
+  $(shell rm -f obj/*.o obj/*.d 2>/dev/null)
+  $(shell echo $(TOOLCHAIN) > $(TC_STAMP))
+endif
+
+src_c   := $(wildcard src/*.c)
+src_obj := $(addprefix obj/,$(patsubst src/%.c,%.o,$(src_c)))
+objects := $(src_obj) $(TC_SUPPORT_OBJ)
+
+# --- Localization (locale.library catalogs) ----------------------------------
+# catalogs/IconSwap.cd is the single source of truth for translatable strings.
+# It generates src/iconswap_strings.h (ids + built-in English defaults).
+CD_FILE   := catalogs/IconSwap.cd
+STRINGS_H := src/iconswap_strings.h
+GENCAT    := support/gencat.py
+
+.PHONY: all clean icon FORCE amiga linux strings test catalog-template catalog
+
+amiga: all
+linux:
+	$(MAKE) -C host
+linux-gui:
+	$(MAKE) -C host gui
+
+all: $(program) $(program).info
+
+# build.o embeds __DATE__/__TIME__ - force-rebuild every invocation.
+obj/build.o: FORCE
+FORCE:
+
+$(STRINGS_H): $(CD_FILE) $(GENCAT)
+	$(info Generating $@ from $<)
+	@python3 $(GENCAT) header $< $@
+
+# Every object depends on the generated header (pulled in via locale_support.h).
+$(src_obj): $(STRINGS_H)
+
+# Regenerate the string header on demand.
+strings: $(STRINGS_H)
+
+# Emit a fresh translation template:  make catalog-template LANG=deutsch
+LANG ?= deutsch
+catalog-template:
+	@python3 $(GENCAT) ct $(CD_FILE) catalogs/$(LANG).ct $(LANG)
+catalog-update:
+	@python3 $(GENCAT) update $(CD_FILE) catalogs/$(LANG).ct catalogs/$(LANG).ct.new
+	@mv catalogs/$(LANG).ct.new catalogs/$(LANG).ct
+catalog-check:
+	@python3 $(GENCAT) check $(CD_FILE) catalogs/$(LANG).ct
+catalog:
+	@mkdir -p catalogs/$(LANG)
+	@python3 $(GENCAT) catalog $(CD_FILE) catalogs/$(LANG).ct catalogs/$(LANG)/IconSwap.catalog
+.PHONY: catalog-update catalog-check
+
+# Tests on Linux (test/guitest.py is for the window, after make linux-gui)
+test:
+	$(MAKE) -C host
+	python3 test/coretest.py
+
+icon: $(program).info
+
+# The archive, from what is in out/ (does not compile anything; the release
+# job uses it too).
+LHA ?= out/IconSwap.lha
+lha:
+	@python3 $(GENCAT) ct $(CD_FILE) obj/IconSwap.ct yourlanguage
+	@python3 support/make_lha.py $(LHA) \
+	    IconSwap/IconSwap:$(program) \
+	    IconSwap/IconSwap.info:$(program).info \
+	    IconSwap/README.md:README.md \
+	    IconSwap/LICENSE:LICENSE \
+	    IconSwap/Catalogs/IconSwap.cd:$(CD_FILE) \
+	    IconSwap/Catalogs/IconSwap.ct:obj/IconSwap.ct \
+	    IconSwap/Catalogs/README.txt:catalogs/README.txt \
+	    IconSwap/support/gencat.py:support/gencat.py
+
+# Both files for Aminet. The version comes from version.h.
+aminet: all
+	@mkdir -p out/aminet
+	@$(MAKE) --no-print-directory lha LHA=out/aminet/IconSwap.lha
+	@v=$$(sed -n 's/^#define ICONSWAP_VERNUM *"\(.*\)".*/\1/p' src/version.h); \
+	  test -n "$$v" && sed "s/@VERSION@/$$v/" support/aminet/IconSwap.readme >out/aminet/IconSwap.readme
+
+.PHONY: lha aminet
+
+$(program).info: support/icon.png support/make_icon.py
+	$(info Generating $@)
+	@python3 support/make_icon.py $@
+
+ifeq ($(NEED_ELF2HUNK),1)
+
+$(program): $(program).elf
+	$(info Elf2Hunk $@)
+	@$(ELF2HUNK) $(program).elf $(program)
+	@cp $(program) $(program).exe
+
+$(program).elf: $(objects)
+	$(info Linking $@)
+	@$(CC) $(CCFLAGS) $(LDFLAGS) $(objects) -o $@
+	@$(OBJDUMP) --disassemble --no-show-raw-ins \
+	    --visualize-jumps -S $@ >$(program).s
+
+else
+
+$(program): $(objects)
+	$(info Linking $@)
+	@$(CC) $(CCFLAGS) $(LDFLAGS) $(objects) -o $@
+	@$(OBJDUMP) --disassemble --no-show-raw-ins \
+	    --visualize-jumps -S $@ >$(program).s
+	$(info Stripping $@)
+	@$(STRIP) $@
+
+endif
+
+clean:
+	$(info Cleaning...)
+	@find obj out -mindepth 1 -maxdepth 1 -type f -delete 2>/dev/null || true
+	@rm -f $(STRINGS_H)
+
+-include $(src_obj:.o=.d)
+ifeq ($(TOOLCHAIN),bartman)
+-include obj/gcc8_c_support.d obj/gcc8_a_support.d
+endif
+
+$(src_obj) : obj/%.o : src/%.c
+	$(info Compiling $<)
+	@$(CC) $(CCFLAGS) -c -o $@ $<
+
+obj/gcc8_c_support.o : support/gcc8_c_support.c
+	$(info Compiling $<)
+	@$(CC) $(CCFLAGS) -c -o $@ $<
+
+obj/gcc8_a_support.o : support/gcc8_a_support.s
+	$(info Assembling $<)
+	@$(AS) $(ASFLAGS) --MD obj/gcc8_a_support.d -o $@ $<

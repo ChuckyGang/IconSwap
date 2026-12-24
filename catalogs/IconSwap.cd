@@ -1,0 +1,211 @@
+; IconSwap.cd - every text of the program. Append new messages at the END:
+; installed catalogs refer to them by position. See README.txt.
+#language english
+#version 1
+;
+;--------------------------------------------------------------------------
+; Results (Shell and status line)
+;--------------------------------------------------------------------------
+MSG_ERR_ICON
+this icon cannot be converted
+;
+MSG_ERR_UNDO
+this is not an undo file
+;
+MSG_NO_UNDO
+There is nothing to undo here.
+;
+MSG_UNDONE
+%lu icons put back.
+;
+; %lu = how many, %s = the first one and why
+MSG_FAILED
+%lu not changed. %s
+;
+; %s = directory
+MSG_CANNOT_READ
+Cannot read %s
+;
+MSG_STOPPED
+Stopped.
+;
+MSG_NO_GLOW
+There are no GlowIcons in the collection.
+;
+MSG_REPLACED
+%lu icons replaced.
+;
+; what an icon gets
+MSG_HOW_NONE
+nothing found
+;
+MSG_HOW_NAME
+same name
+;
+MSG_HOW_GENERIC
+default icon
+;
+MSG_HOW_PICKED
+picked
+;
+MSG_HOW_DONE
+replaced
+;
+; Shell, three numbers: will be replaced, will not, are GlowIcons already
+MSG_CLI_SUM
+%lu to replace, %lu left alone, %lu are GlowIcons already.
+;
+; Shell help. %s = program name and version. Keep the key words.
+MSG_CLI_USAGE
+%s - gives old icons the picture of a GlowIcon\nIconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwap <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwap <disk or drawer> UNDO                               take the last change back\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwap: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwap opens its window.\nhttps://github.com/ChuckyGang/IconSwap\n
+;
+;--------------------------------------------------------------------------
+; Main window
+;--------------------------------------------------------------------------
+MSG_OK
+OK
+;
+; the two path fields
+MSG_LBL_FIX
+Fix
+;
+MSG_LBL_ICONS
+Icons
+;
+MSG_BTN_CHOOSE
+Choose...
+;
+MSG_BTN_ADD
+Add...
+;
+; the kinds of icon: check boxes, and the choices in the picture window
+MSG_DRAWERS
+Drawers
+;
+MSG_PROGRAMS
+Programs
+;
+MSG_DOCUMENTS
+Documents
+;
+MSG_DISKS
+Disks
+;
+; check box: an icon without a match gets the default one of its kind
+MSG_GENERIC
+Default if no match
+;
+; above the two pictures
+MSG_NOW
+Now
+;
+MSG_NEW
+New
+;
+MSG_IS_NEWICON
+Now a NewIcon
+;
+; buttons
+MSG_BTN_PICK
+Pick icon...
+;
+MSG_BTN_GENERIC
+Default icon
+;
+MSG_BTN_TICKALL
+Tick all
+;
+MSG_BTN_UNTICKALL
+Untick all
+;
+MSG_BTN_REPLACE
+Replace
+;
+MSG_BTN_UNDO
+Undo
+;
+MSG_BTN_ABOUT
+About...
+;
+; status line
+MSG_HELP_FIX
+Fix: choose the disk or drawer with old icons.
+;
+MSG_HELP_ICONS
+Icons: choose a drawer that has GlowIcons, for example another Workbench.
+;
+; three numbers: old icons listed, ticked, GlowIcons already on the disk
+MSG_COUNTS
+%lu old icons, %lu ticked. %lu are GlowIcons already.
+;
+MSG_COUNT_SEL
+%lu selected.
+;
+MSG_SELECT_FIRST
+Click the icons in the list first. Shift-click selects several.
+;
+MSG_TICK_FIRST
+No icons are ticked.
+;
+MSG_PICK_FIRST
+Nothing found for this icon. Use "Pick icon..." or "Default icon".
+;
+MSG_NO_GENERIC
+No default icon for some of them. "Pick icon..." has a button "Make default".
+;
+; %s = program name and version, %s = build date. Keep the address.
+MSG_ABOUT
+%s\nBuilt %s\n\nGives old icons the picture of a GlowIcon.\nPosition, window, tooltypes and default tool stay as they are.\n\nhttps://github.com/ChuckyGang/IconSwap
+;
+;--------------------------------------------------------------------------
+; Choosing a drawer, choosing a picture
+;--------------------------------------------------------------------------
+MSG_TITLE_FIX
+Where are the old icons?
+;
+MSG_TITLE_ICONS
+Where are the GlowIcons?
+;
+MSG_TITLE_PICK
+Pick an icon
+;
+MSG_BTN_OPEN
+Open
+;
+MSG_BTN_PARENT
+Parent
+;
+MSG_BTN_DISKS
+Disks
+;
+MSG_BTN_CANCEL
+Cancel
+;
+MSG_BTN_USE
+Use this
+;
+MSG_ALL_KINDS
+All kinds
+;
+MSG_NAME_HAS
+Name has
+;
+MSG_PICTURES
+%lu pictures
+;
+; status line while it works. %lu = icons so far, %s = the file
+MSG_WORKING
+Working, Esc stops: %lu  %s
+;
+; button in the picture window: this picture is the default for its kind
+MSG_BTN_DEFAULT
+Make default
+;
+; %s = Drawers, Programs, Documents or Disks, %s = the file it is kept in
+MSG_DEFAULT_SET
+Default for %s now: %s
+;
+; %s = the file, %s = why
+MSG_DEFAULT_FAIL
+Cannot write %s: %s
+;

@@ -1,0 +1,9 @@
+obj/
+out/
+host/iconswap
+host/iconswap-gui
+host/gobj/
+__pycache__/
+src/iconswap_strings.h
+# icons that are not ours to give away: for InstallAll only
+local/

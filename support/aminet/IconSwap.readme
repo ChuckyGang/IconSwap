@@ -1,0 +1,53 @@
+Short:        Replace old icons with GlowIcons, in batch
+Author:       John Hertell (direction), Claude Code (programming)
+Uploader:     chucky@thegang.nu (John Hertell)
+Type:         util/wb
+Version:      @VERSION@
+Architecture: m68k-amigaos >= 3.0.0
+Distribution: Aminet
+
+IconSwap goes through all icons on a disk, finds the old plain ones, and
+gives them the picture of a GlowIcon.  It shows the old and the new picture
+side by side before anything is changed.
+
+
+HOW IT WAS MADE
+
+ The code was written by an AI, Claude Code from Anthropic.  The idea and
+ the decisions are John Hertell's.  The source is open, see the address
+ below.
+
+
+WHAT IT DOES
+
+  - Matches icons by name with any drawer that has GlowIcons, such as
+    another Workbench partition.
+  - Gives icons without a match a default GlowIcon that you choose.
+  - Lets you pick another icon from a window full of pictures, for many
+    icons at once.
+  - Changes only the picture: position, window, tooltypes and default
+    tool stay.
+  - Undo puts the old icons back.
+  - Everything can also be done from the Shell.
+  - Localised through locale.library (translation template included).
+
+
+REQUIREMENTS
+
+ AmigaOS 3.0 or later.  To see GlowIcons in colour, Workbench needs an
+ icon.library that knows them (3.5+, 3.1.4, 3.2).
+
+
+INSTALLATION
+
+ Copy IconSwap and its icon to any drawer.
+
+
+SOURCE AND BUG REPORTS
+
+ https://github.com/ChuckyGang/IconSwap
+
+
+LICENCE
+
+ See the file LICENSE in the archive.

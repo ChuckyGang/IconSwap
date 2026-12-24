@@ -1,0 +1,104 @@
+# IconSwap
+
+Gives old, plain Amiga icons the picture of a GlowIcon, many at a time.
+
+You installed GlowIcons, but the kit has no icons for half of your drawers, and
+now the disk is a mix of two styles. IconSwap goes through all icons, suggests a
+GlowIcon for each old one, shows you both pictures, and replaces the ones you
+tick.
+
+https://github.com/ChuckyGang/IconSwap
+
+## Using it
+
+1. **Fix**: choose the disk or drawer with the old icons.
+2. **Icons**: choose a drawer that has GlowIcons, for example another Workbench
+   partition or the GlowIcons drawer of a CD. **Add...** adds more of them; the
+   first one wins when several have the same icon.
+3. Look through the list. Click a line to see the icon as it is **now** and the
+   **new** one.
+4. Press **Replace**. **Undo** takes it back.
+
+What an icon gets:
+
+| In the list | |
+|---|---|
+| same name | the collection has a GlowIcon with this name and of this kind |
+| default icon | nothing has the name, so it gets the default icon for its kind |
+| picked | you chose the picture |
+| nothing found | left alone |
+
+* **Drawers, Programs, Documents, Disks** decide which icons are listed.
+* **Default if no match** turns the default icon on or off.
+* **Pick icon...** shows the collection as pictures. The one you choose is used
+  for all selected lines. Shift-click selects a range, Ctrl-click adds one line,
+  Ctrl-A selects all.
+* The space bar ticks and unticks the selected lines.
+* NewIcons are listed but not ticked, as they have colours already.
+
+## Default icons
+
+IconSwap comes without icons of its own. You choose which ones are your
+defaults, and it remembers them:
+
+1. Click a line and press **Pick icon...**
+2. Click a picture and press **Make default**. It is now the default for the kind
+   that is shown at the top left (Drawers, Programs...).
+
+They are ordinary icon files in the drawer `ENVARC:IconSwap`, so you can also
+copy a GlowIcon there yourself, with one of these names:
+
+`def_drawer.info`, `def_tool.info` (programs), `def_project.info` (documents),
+`def_disk.info`, `def_trashcan.info`
+
+With a default set you do not need a collection at all. Without one, the
+`def_drawer`, `def_tool`... of the collection is used if it has it.
+
+## What changes, and what does not
+
+Only the picture and its size. Position, the drawer's window, tooltypes, default
+tool and stack stay as they are, and so do the file's protection bits and
+comment.
+
+The old icons are saved in a file `IconSwap.undo1` (then `2`, `3`...) in the disk
+or drawer you chose to fix. **Undo** takes back the newest one, also after a
+restart. Delete these files when you are happy with the result.
+
+GlowIcons are often larger than the old icons, so some windows need Clean Up and
+Snapshot afterwards. A window that is already open shows the new icons after you
+close and open it.
+
+OS 4 icons in true colour, and PNG icons, are left alone.
+
+## Requirements
+
+AmigaOS 3.0 or later. To *see* GlowIcons in colour you need an `icon.library` that
+knows them (AmigaOS 3.5 or later, 3.1.4, 3.2, or a newer library on 3.1) and
+a screen with enough colours. Otherwise Workbench shows the plain picture that is
+in the same file.
+
+## Shell
+
+```
+IconSwap SYS: FROM=Work:GlowIcons                     show what would change
+IconSwap SYS: FROM=Work:GlowIcons DEFAULTS REPLACE    change it
+IconSwap SYS: UNDO                                    take the last change back
+```
+
+`DRAWERS` (default), `PROGRAMS`, `DOCUMENTS` and `DISKS` choose the kinds,
+`FROM2=` a second collection, `DEFAULTS` the default icon where no name matches,
+`NEWICONS` replaces NewIcons too, `QUIET` prints less.
+
+## Translations
+
+IconSwap uses locale.library. See `catalogs/README.txt`.
+
+## Building
+
+`make` builds the Amiga program (Bartman's m68k-amiga-elf-gcc), `make linux-gui`
+the same window for Linux (libsdl2-dev), `make test` runs the tests on Linux.
+
+## How it was made
+
+The code was written by an AI, Claude Code from Anthropic. The idea, the
+decisions and the testing are John Hertell's.
