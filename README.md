@@ -74,6 +74,21 @@ there many times with the same name and picture is saved once.
 The pictures still belong to those who drew them: the icons of AmigaOS, for
 example, are not free to pass on. Ask before you publish a pack.
 
+## GlowIcons on a 3.1 system
+
+An icon file has room for two pictures: the GlowIcon, and an old-style one
+(planar) for systems that do not know GlowIcons. In many GlowIcons, such as those
+of AmigaOS 3.2, the old-style picture is only a dot, and Workbench 3.1 shows that
+as a little square.
+
+* **Replace** keeps the icon's old picture when the GlowIcon has only a dot.
+* **For 3.1...** gives the GlowIcons on a disk that have only a dot a proper
+  old-style picture. It takes the one of an old icon with the same name, from a
+  drawer you choose. If there is none, or if you choose **Make it**, it makes one
+  in four colours from the GlowIcon.
+
+**Undo** takes back both.
+
 ## What changes, and what does not
 
 Only the picture and its size. Position, the drawer's window, tooltypes, default
@@ -104,6 +119,7 @@ IconSwap SYS: FROM=Work:GlowIcons                     show what would change
 IconSwap SYS: FROM=Work:GlowIcons DEFAULTS REPLACE    change it
 IconSwap SYS: UNDO                                    take the last change back
 IconSwap SYS: EXPORT=Work:MyPack                      save its GlowIcons as a pack
+IconSwap SYS: PLANAR FROM=Work:OldIcons               old-style pictures for 3.1
 ```
 
 `DRAWERS` (default), `PROGRAMS`, `DOCUMENTS` and `DISKS` choose the kinds,

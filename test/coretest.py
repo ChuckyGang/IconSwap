@@ -180,6 +180,24 @@ def synthetic():
         run(src, 'EXPORT=' + pack, env=defs); assert snap(os.path.join(pack, 'IconPack')) == z and all(snap(pack)[n] == z[n] for n in z)
         run(src, 'EXPORT=' + pack); assert os.path.isdir(os.path.join(pack, 'IconPack2')) and snap(src) == s0
         run(src + '/B/Nothing', 'EXPORT=' + pack, rc=10); run(src, 'EXPORT=/nonexistent/a/b', rc=10)
+        # GlowIcons with only a dot as planar picture
+        def dot(typ, glow, **k):                                # a 40x40 GlowIcon, 4x4 planar
+            big, o = icon(typ, 40, 40, glow=glow, **k), icon(typ, 4, 4, fill=0, **k); return o + big[big.index(b'FORM'):]
+        pl = os.path.join(tmp, 'pl'); gd = os.path.join(tmp, 'gd'); olds = os.path.join(tmp, 'olds')
+        put(gd, 'Tool.info', dot(3, 7)); put(pl, 'Tool.info', icon(3, 20, 12, fill=0x33, second=True, tools=[b'A=1'])); o0 = open(os.path.join(pl, 'Tool.info'), 'rb').read()
+        run(pl, 'FROM=' + gd, *ALL, 'REPLACE'); k, p2 = parse(snap(pl)['Tool.info']); k0, p0 = parse(o0)       # keeps the old one
+        assert k == k0 and p2['form'] == parse(dot(3, 7))[1]['form'] and [p2[x] for x in ('size', 1, 2)] == [p0[x] for x in ('size', 1, 2)]
+        run(pl, 'UNDO'); assert snap(pl)['Tool.info'] == o0
+        put(pl, 'Tool.info', dot(3, 7, tools=[b'B=2'])); put(pl, 'X/Dr.info', dot(2, 8)); put(pl, 'Fine.info', icon(3, 40, 40, glow=1)); put(pl, 'Old.info', icon(3))
+        put(olds, 'Tool.info', icon(3, 21, 13, fill=0x33)); put(olds, 'X/Dr.info', icon(3, 22, 14)); b1 = snap(pl)      # Dr: other kind, so made
+        assert '2 GlowIcons' in run(pl, 'PLANAR', 'FROM=' + olds); z = snap(pl)
+        assert z['Fine.info'] == b1['Fine.info'] and z['Old.info'] == b1['Old.info']
+        k, p2 = parse(z['Tool.info']); q = parse(icon(3, 21, 13, fill=0x33))[1]; assert p2[1] == q[1] and p2['size'] == q['size'] and k['tools'] == [b'B=2\0']
+        k, p2 = parse(z['X/Dr.info']); assert p2['size'][:4] == struct.pack('>HH', 40, 40) and len(p2[1]) == 20 + 2 * 6 * 40 and any(p2[1][20:]) and 2 not in p2
+        for n in ('Tool.info', 'X/Dr.info'): assert parse(z[n])[1]['form'] == parse(b1[n])[1]['form'] and parse(z[n])[0] == parse(b1[n])[0]
+        assert '0 GlowIcons' in run(pl, 'PLANAR')
+        d = bytearray(z['Tool.info']); d[58:66] = struct.pack('>II', 7, 8); open(os.path.join(pl, 'Tool.info'), 'wb').write(d)     # moved since
+        run(pl, 'UNDO'); d = bytearray(b1['Tool.info']); d[58:66] = struct.pack('>II', 7, 8); assert snap(pl) == {**b1, 'Tool.info': bytes(d)}
         # moved on Workbench since: undo gives the picture back, not the old place
         p = os.path.join(fix, 'Tools.info'); d = bytearray(a['Tools.info']); d[58:66] = struct.pack('>II', 77, 88)
         open(p, 'wb').write(d); run(fix, 'UNDO')

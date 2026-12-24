@@ -57,7 +57,7 @@ MSG_CLI_SUM
 ;
 ; Shell help. %s = program name and version. Keep the key words.
 MSG_CLI_USAGE
-%s - gives old icons the picture of a GlowIcon\nIconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwap <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwap <disk or drawer> UNDO                               take the last change back\nIconSwap <disk or drawer> EXPORT=<drawer>                    save its GlowIcons as a pack\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwap: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwap opens its window.\nhttps://github.com/ChuckyGang/IconSwap\n
+%s - gives old icons the picture of a GlowIcon\nIconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwap <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwap <disk or drawer> UNDO                               take the last change back\nIconSwap <disk or drawer> EXPORT=<drawer>                    save its GlowIcons as a pack\nIconSwap <disk or drawer> PLANAR [FROM=<old icons>]          give GlowIcons a picture for 3.1\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwap: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwap opens its window.\nhttps://github.com/ChuckyGang/IconSwap\n
 ;
 ;--------------------------------------------------------------------------
 ; Main window
@@ -248,4 +248,22 @@ Save the pack in...
 ; %lu = how many, %s = the drawer
 MSG_EXPORTED
 %lu GlowIcons saved in %s
+;
+; button: give GlowIcons a proper picture for systems before GlowIcons
+MSG_BTN_PLANAR
+For 3.1...
+;
+; the question it asks. %s = the disk or drawer
+MSG_PLANAR_ASK
+Many GlowIcons have only a dot for systems that\ndo not know GlowIcons, such as AmigaOS 3.1.\n\nThis gives those in\n%s\na proper old-style picture as well.\nThe colour picture stays as it is.\n\nTake it from old icons with the same name,\nor make it from the colour picture?
+;
+; its three buttons, in this order, with | between them
+MSG_PLANAR_BTNS
+Choose old icons...|Make it|Cancel
+;
+MSG_TITLE_PLANAR
+Where are the old icons?
+;
+MSG_PLANAR_DONE
+%lu GlowIcons now have an old-style picture.
 ;

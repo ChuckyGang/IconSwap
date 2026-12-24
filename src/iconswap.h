@@ -99,8 +99,15 @@ typedef struct {
 Pic  *icon_decode(const Icon *ic);
 void  pic_free(Pic *p);
 
-/* A new .info file: everything of `base` with the picture of `pic`. */
-UBYTE *icon_swap(const Icon *base, const Icon *pic, ULONG *len);
+/* The planar picture is what systems without GlowIcons show.  Many GlowIcons
+ * have only a dot there, up to 8x8 pixels. */
+BOOL  icon_has_planar(const Icon *ic);
+/* An icon file with nothing but a planar picture, in the four Workbench
+ * colours, made from the colour picture. */
+UBYTE *icon_make_planar(const Icon *pic, ULONG *len);
+/* A new .info file: everything of `base` with the picture of `pic`, and the
+ * planar picture of `planar` (NULL = that of pic). */
+UBYTE *icon_swap(const Icon *base, const Icon *pic, const Icon *planar, ULONG *len);
 /* Only the picture and the type: nothing of what the icon was set to. */
 UBYTE *icon_export(const Icon *pic, UBYTE type, ULONG *len);
 /* Of the picture only: the same picture gives the same number. */
@@ -147,6 +154,7 @@ typedef struct Swap {
     Item **item; ULONG nitem, aitem;
     ULONG nglow, nbad;                   /* GlowIcons already / unreadable */
     BOOL  stopped;
+    BOOL  planar;                        /* swap_apply: only add planar pictures */
     /* called often; FALSE = stop */
     BOOL  (*progress)(void *ud, const char *what, ULONG count);
     void *ud;
@@ -172,6 +180,10 @@ Coll *swap_generic(Swap *s, UBYTE type);
 /* Replace the ticked icons of these kinds.  Returns how many; *failed the
  * rest, err the first reason. */
 ULONG swap_apply(Swap *s, UBYTE kinds, ULONG *failed, char *err, ULONG errsize);
+/* Give the GlowIcons below root that have only a dot as planar picture a
+ * proper one: that of the icon with the same name below old, or one made
+ * from the colour picture (also when old is NULL).  -1 = see err. */
+LONG  swap_add_planar(Swap *s, const char *root, const char *old, ULONG *failed, char *err, ULONG errsize);
 /* Take back the newest replacement below root.  -1 = there is none. */
 BOOL  swap_can_undo(const char *root);
 LONG  swap_undo(Swap *s, const char *root, ULONG *failed, char *err, ULONG errsize);

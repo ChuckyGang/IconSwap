@@ -33,6 +33,8 @@ WHAT IT DOES
     tool stay.
   - Exports the GlowIcons of a disk as a pack for your other Amigas:
     icons only, without tooltypes or other settings.
+  - Gives GlowIcons that have only a dot for older systems, such as those
+    of AmigaOS 3.2, a proper picture for Workbench 3.1 as well.
   - Undo puts the old icons back.
   - Everything can also be done from the Shell.
   - Localised through locale.library (translation template included).
@@ -56,6 +58,8 @@ SOURCE AND BUG REPORTS
 
 HISTORY
 
+ 0.4  Replace keeps the old-style picture when the GlowIcon has only a dot.
+      New: "For 3.1..." adds old-style pictures to GlowIcons.
  0.3  First version on Aminet.
 
 

@@ -357,27 +357,73 @@ static ULONG write_tools(const Icon *base, const Icon *pic, UBYTE *out)
     return n ? size : 0;
 }
 
-UBYTE *icon_swap(const Icon *base, const Icon *pic, ULONG *plen)
+BOOL icon_has_planar(const Icon *ic)
+{
+    const UBYTE *im = ic->d + ic->img1.off;
+    ULONG i;
+    if (ic->img1.len <= 20 || (rw(im + 4) <= 8 && rw(im + 6) <= 8)) return FALSE;
+    for (i = 20; i < ic->img1.len; i++) if (im[i]) return TRUE;
+    return FALSE;
+}
+
+UBYTE *icon_make_planar(const Icon *pic, ULONG *len)
+{
+    Pic *p = icon_decode(pic);
+    ULONG bpr, x, y, k, best, dist;
+    UBYTE *d = NULL, *im;
+    if (!p) return NULL;
+    bpr = ((p->w + 15UL) >> 4) * 2;
+    *len = DO_SIZE + 20 + 2 * bpr * p->h;
+    d = (UBYTE *)mem_alloc(*len);
+    if (d) {
+        d[0] = 0xE3; d[1] = 0x10; d[3] = 1; d[DO_TYPE] = ICT_TOOL;
+        d[DO_GAD_W] = (UBYTE)(p->w >> 8); d[DO_GAD_W + 1] = (UBYTE)p->w;
+        d[DO_GAD_H] = (UBYTE)(p->h >> 8); d[DO_GAD_H + 1] = (UBYTE)p->h;
+        d[DO_GAD_FLAGS + 1] = 4;                              /* GADGIMAGE, selected: inverted */
+        wl(d + DO_IMAGE1, 1);
+        im = d + DO_SIZE;
+        memcpy(im + 4, d + DO_GAD_W, 4);
+        im[9] = 2; im[13] = 1; im[14] = 3;                    /* depth, data, plane pick */
+        for (y = 0; y < p->h; y++)
+            for (x = 0; x < p->w; x++) {
+                UBYTE c = p->pix[y * p->w + x], *b = im + 20 + y * bpr + (x >> 3);
+                const UBYTE *rgb = p->pal + 3 * c;
+                if ((WORD)c == p->transp) continue;
+                for (k = 0, best = 0, dist = 0xFFFFFFFFUL; k < 4; k++) {
+                    LONG r = (LONG)rgb[0] - oldpal[3 * k], g = (LONG)rgb[1] - oldpal[3 * k + 1], l = (LONG)rgb[2] - oldpal[3 * k + 2];
+                    ULONG v = (ULONG)(r * r + g * g + l * l);
+                    if (v < dist) { dist = v; best = k; }
+                }
+                if (best & 1) *b |= (UBYTE)(0x80 >> (x & 7));
+                if (best & 2) b[bpr * p->h] |= (UBYTE)(0x80 >> (x & 7));
+            }
+    }
+    pic_free(p);
+    return d;
+}
+
+UBYTE *icon_swap(const Icon *base, const Icon *pic, const Icon *planar, ULONG *plen)
 {
     ULONG tools, len, o;
     UBYTE *out;
-    if (!pic->img1.len) return NULL;
+    if (!planar) planar = pic;
+    if (!planar->img1.len) return NULL;
     tools = write_tools(base, pic, NULL);
-    len = DO_SIZE + base->drawer.len + pic->img1.len + pic->img2.len + base->deftool.len + tools +
+    len = DO_SIZE + base->drawer.len + planar->img1.len + planar->img2.len + base->deftool.len + tools +
           base->toolwin.len + base->drawer2.len + pic->form.len;
     out = (UBYTE *)mem_alloc(len);
     if (!out) return NULL;
     memcpy(out, base->d, DO_SIZE);
-    memcpy(out + DO_GAD_W, pic->d + DO_GAD_W, 6);                    /* width, height, flags */
-    memcpy(out + DO_IMAGE1, pic->d + DO_IMAGE1, 8);                  /* both image pointers */
+    memcpy(out + DO_GAD_W, planar->d + DO_GAD_W, 6);                    /* width, height, flags */
+    memcpy(out + DO_IMAGE1, planar->d + DO_IMAGE1, 8);                  /* both image pointers */
     wl(out + DO_TOOLTYPES, tools ? 1 : 0);
     if (!base->toolwin.len) wl(out + DO_TOOLWIN, 0);
     if (base->drawer.len && !base->drawer2.len) out[DO_USERDATA + 3] = 0;
     o = DO_SIZE;
 #define PUT(ic, part) do { memcpy(out + o, (ic)->d + (ic)->part.off, (ic)->part.len); o += (ic)->part.len; } while (0)
     PUT(base, drawer);
-    PUT(pic, img1);
-    PUT(pic, img2);
+    PUT(planar, img1);
+    PUT(planar, img2);
     PUT(base, deftool);
     if (tools) { write_tools(base, pic, out + o); o += tools; }
     PUT(base, toolwin);
@@ -406,7 +452,7 @@ UBYTE *icon_export(const Icon *pic, UBYTE type, ULONG *len)
     d[76] = 0x10;                                             /* stack 4096 */
     if (drawer) { wl(d + DO_DRAWER, 1); memcpy(d + DO_SIZE, win, sizeof(win)); }
     if (!icon_parse(&base, d, drawer ? sizeof(d) : DO_SIZE)) return NULL;
-    return icon_swap(&base, pic, len);
+    return icon_swap(&base, pic, NULL, len);
 }
 
 ULONG icon_piccrc(const Icon *ic)
