@@ -4,10 +4,10 @@
  * The drawer list is our own: asl.library needs Work space and disk access
  * an unattended test has not, and this one looks the same on Linux.
  */
-#ifdef ICONSWAP_HOST
+#ifdef ICONSWAPGLOW_HOST
 #include "amiga_compat.h"
 #endif
-#include "iconswap.h"
+#include "iconswapglow.h"
 #include "draw.h"
 
 /* ---- a drawer ------------------------------------------------------------ */

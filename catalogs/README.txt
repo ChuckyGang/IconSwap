@@ -1,20 +1,20 @@
 ================================================================================
-                       IconSwap - Translations (Catalogs)
+                       IconSwapGlow - Translations (Catalogs)
 ================================================================================
 
-IconSwap can be translated into any language with the normal AmigaOS
+IconSwapGlow can be translated into any language with the normal AmigaOS
 locale.library catalog system.  Everything you need is in this drawer; you do
 not need the source code or a compiler.
 
-  IconSwap.cd   every text of the program, in English (the catalog
+  IconSwapGlow.cd   every text of the program, in English (the catalog
                description - the single source of truth)
-  IconSwap.ct   a ready-made translation template: the same texts, laid out
+  IconSwapGlow.ct   a ready-made translation template: the same texts, laid out
                for you to translate          (in the release archive only)
   ../support/gencat.py
                a small Python 3 tool that checks a translation and turns it
-               into the binary IconSwap.catalog file
+               into the binary IconSwapGlow.catalog file
 
-Without a catalog for the language you use, IconSwap shows its built-in
+Without a catalog for the language you use, IconSwapGlow shows its built-in
 English texts.
 
 
@@ -25,9 +25,9 @@ The examples use "deutsch".  Use the name your language has in the Locale
 preferences (deutsch, français, italiano, español, svenska, polski, ...).
 
 1. Get a template.
-   Copy IconSwap.ct to deutsch.ct - or, from the source tree, make a fresh one:
+   Copy IconSwapGlow.ct to deutsch.ct - or, from the source tree, make a fresh one:
 
-       python3 ../support/gencat.py ct IconSwap.cd deutsch.ct deutsch
+       python3 ../support/gencat.py ct IconSwapGlow.cd deutsch.ct deutsch
 
 2. Open deutsch.ct in a text editor and set the language in the header:
 
@@ -66,27 +66,27 @@ preferences (deutsch, français, italiano, español, svenska, polski, ...).
 
 4. Check your work at any time:
 
-       python3 ../support/gencat.py check IconSwap.cd deutsch.ct
+       python3 ../support/gencat.py check IconSwapGlow.cd deutsch.ct
 
    It reports how many texts are translated and names every text whose
    placeholders or button separators do not match the English one.
 
 5. Build the catalog:
 
-       python3 ../support/gencat.py catalog IconSwap.cd deutsch.ct IconSwap.catalog
+       python3 ../support/gencat.py catalog IconSwapGlow.cd deutsch.ct IconSwapGlow.catalog
 
    Nothing is written while the check in step 4 still reports errors.
 
 6. Install it in one of the two places locale.library looks:
 
-       LOCALE:Catalogs/deutsch/IconSwap.catalog      (system-wide)
-       PROGDIR:Catalogs/deutsch/IconSwap.catalog     (next to the IconSwap program)
+       LOCALE:Catalogs/deutsch/IconSwapGlow.catalog      (system-wide)
+       PROGDIR:Catalogs/deutsch/IconSwapGlow.catalog     (next to the IconSwapGlow program)
 
-   Choose the language in the Locale preferences and start IconSwap again.
+   Choose the language in the Locale preferences and start IconSwapGlow again.
 
-If you would like your translation to ship with IconSwap, send the .ct file
+If you would like your translation to ship with IconSwapGlow, send the .ct file
 (not the .catalog) - open an issue or a pull request at
-https://github.com/ChuckyGang/IconSwap
+https://github.com/ChuckyGang/IconSwapGlow
 
 
 --------------------------------------------------------------------------------
@@ -96,7 +96,7 @@ New versions add texts.  An older catalog keeps working - the new texts are
 shown in English - but you can bring your translation up to date without
 starting again:
 
-       python3 ../support/gencat.py update IconSwap.cd deutsch.ct deutsch-new.ct
+       python3 ../support/gencat.py update IconSwapGlow.cd deutsch.ct deutsch-new.ct
 
 deutsch-new.ct contains everything you translated before, plus the new texts
 in English, each marked with the comment
@@ -107,16 +107,16 @@ Search for "NEW", translate those, then check and build as above.  Texts the
 program no longer uses are dropped and listed on screen.
 
 Texts are matched by their MSG_ name, so a translation made for an older
-IconSwap.cd always ends up on the right texts.
+IconSwapGlow.cd always ends up on the right texts.
 
 
 --------------------------------------------------------------------------------
  WITHOUT PYTHON (ON THE AMIGA)
 --------------------------------------------------------------------------------
-IconSwap.cd and the .ct files are ordinary CatComp / FlexCat files:
+IconSwapGlow.cd and the .ct files are ordinary CatComp / FlexCat files:
 
-       FlexCat IconSwap.cd NEWCTFILE deutsch.ct
-       FlexCat IconSwap.cd deutsch.ct CATALOG IconSwap.catalog
+       FlexCat IconSwapGlow.cd NEWCTFILE deutsch.ct
+       FlexCat IconSwapGlow.cd deutsch.ct CATALOG IconSwapGlow.catalog
 
 FlexCat does not check placeholders or button separators the way gencat.py
 does, so take extra care with those.
@@ -128,11 +128,11 @@ does, so take extra care with those.
        make catalog-template LANG=deutsch   create catalogs/deutsch.ct
        make catalog-update   LANG=deutsch   add new texts to catalogs/deutsch.ct
        make catalog-check    LANG=deutsch   report untranslated texts / mistakes
-       make catalog          LANG=deutsch   build catalogs/deutsch/IconSwap.catalog
+       make catalog          LANG=deutsch   build catalogs/deutsch/IconSwapGlow.catalog
 
 
 --------------------------------------------------------------------------------
- EDITING IconSwap.cd (developers)
+ EDITING IconSwapGlow.cd (developers)
 --------------------------------------------------------------------------------
   * ALWAYS append new messages at the END OF THE FILE - never in the middle,
     not even at the end of their section.  Message numbers are given by
@@ -140,6 +140,6 @@ does, so take extra care with those.
   * Message names must be unique; the build stops on a duplicate.
   * Encode line breaks as \n, tabs as \t, backslash as \\.
   * One logical string per message (use \n for internal newlines).
-  * The C build generates ../src/iconswap_strings.h from this file (string ids
+  * The C build generates ../src/iconswapglow_strings.h from this file (string ids
     plus the built-in English defaults compiled into the program).
 ================================================================================

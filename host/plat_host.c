@@ -10,7 +10,7 @@
 #include <fcntl.h>
 #include <dirent.h>
 #include <sys/stat.h>
-#include "iconswap.h"
+#include "iconswapglow.h"
 
 static int lasterr;
 static volatile int ctrlc;
@@ -50,7 +50,7 @@ UBYTE *plat_load(const char *path, ULONG *len)
 
 BOOL plat_save(const char *path, const UBYTE *data, ULONG len)
 {
-    const char *bad = getenv("ICONSWAP_WRITE_FAIL");         /* test knob: fail on this name, once */
+    const char *bad = getenv("ICONSWAPGLOW_WRITE_FAIL");         /* test knob: fail on this name, once */
     static int failed;
     int f = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     BOOL ok;
@@ -92,9 +92,9 @@ BOOL plat_delete(const char *path) { if (unlink(path) == 0) return TRUE; lasterr
 
 void plat_defdir(char *buf, ULONG size)
 {
-    const char *d = getenv("ICONSWAP_DEFAULTS"), *h = getenv("HOME");
+    const char *d = getenv("ICONSWAPGLOW_DEFAULTS"), *h = getenv("HOME");
     if (d) snprintf(buf, size, "%s", d);
-    else snprintf(buf, size, "%s/.config/IconSwap", h ? h : "");
+    else snprintf(buf, size, "%s/.config/IconSwapGlow", h ? h : "");
 }
 
 BOOL plat_mkdir(const char *path)

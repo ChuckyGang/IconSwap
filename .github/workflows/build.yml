@@ -48,10 +48,10 @@ jobs:
       - name: Upload binary + icon
         uses: actions/upload-artifact@v4
         with:
-          name: IconSwap
+          name: IconSwapGlow
           path: |
-            out/IconSwap
-            out/IconSwap.info
+            out/IconSwapGlow
+            out/IconSwapGlow.info
           if-no-files-found: error
 
   build-linux:
@@ -77,10 +77,10 @@ jobs:
       - name: Upload Linux binaries
         uses: actions/upload-artifact@v4
         with:
-          name: iconswap-linux-x86_64
+          name: iconswapglow-linux-x86_64
           path: |
-            host/iconswap
-            host/iconswap-gui
+            host/iconswapglow
+            host/iconswapglow-gui
           if-no-files-found: error
 
   release:
@@ -95,19 +95,19 @@ jobs:
       - name: Download built binary
         uses: actions/download-artifact@v4
         with:
-          name: IconSwap
+          name: IconSwapGlow
           path: out
       - name: Download Linux binaries
         uses: actions/download-artifact@v4
         with:
-          name: iconswap-linux-x86_64
+          name: iconswapglow-linux-x86_64
           path: linux-out
       - name: Set release date
         id: date
         run: echo "DATE=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       - name: Create LHA archive
         run: |
-          ARCHIVE="IconSwap-${{ steps.date.outputs.DATE }}-PROTO.lha"
+          ARCHIVE="IconSwapGlow-${{ steps.date.outputs.DATE }}-PROTO.lha"
           make lha LHA="$ARCHIVE"
           ls -lh "$ARCHIVE"
       - name: Replace rolling PROTO release
@@ -117,12 +117,12 @@ jobs:
           gh release delete proto --yes 2>/dev/null || true
           git push --delete origin proto 2>/dev/null || true
           gh release create proto \
-            --title "IconSwap ${{ steps.date.outputs.DATE }} PROTO" \
+            --title "IconSwapGlow ${{ steps.date.outputs.DATE }} PROTO" \
             --notes "Automated prototype build from commit \`${{ github.sha }}\`. Amiga program with icon (LHA), Linux CLI and Linux window (needs the SDL2 runtime)." \
             --prerelease \
-            "IconSwap-${{ steps.date.outputs.DATE }}-PROTO.lha" \
-            "linux-out/iconswap#iconswap-linux-x86_64" \
-            "linux-out/iconswap-gui#iconswap-gui-linux-x86_64"
+            "IconSwapGlow-${{ steps.date.outputs.DATE }}-PROTO.lha" \
+            "linux-out/iconswapglow#iconswapglow-linux-x86_64" \
+            "linux-out/iconswapglow-gui#iconswapglow-gui-linux-x86_64"
 
       # The rolling "proto" release is replaced on every push; keep a dated
       # copy as well so earlier builds stay downloadable.
@@ -132,9 +132,9 @@ jobs:
         run: |
           TAG="proto-${{ steps.date.outputs.DATE }}-${GITHUB_SHA::7}"
           gh release create "$TAG" \
-            --title "IconSwap ${{ steps.date.outputs.DATE }} (${GITHUB_SHA::7})" \
+            --title "IconSwapGlow ${{ steps.date.outputs.DATE }} (${GITHUB_SHA::7})" \
             --notes "Archived prototype build from commit \`${{ github.sha }}\`. The rolling \`proto\` release always has the newest build." \
             --prerelease \
-            "IconSwap-${{ steps.date.outputs.DATE }}-PROTO.lha" \
-            "linux-out/iconswap#iconswap-linux-x86_64" \
-            "linux-out/iconswap-gui#iconswap-gui-linux-x86_64"
+            "IconSwapGlow-${{ steps.date.outputs.DATE }}-PROTO.lha" \
+            "linux-out/iconswapglow#iconswapglow-linux-x86_64" \
+            "linux-out/iconswapglow-gui#iconswapglow-gui-linux-x86_64"

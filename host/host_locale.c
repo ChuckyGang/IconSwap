@@ -3,7 +3,7 @@
  * defaults (the same fallback the Amiga build uses on Kickstart 2.04). */
 #include "amiga_compat.h"
 #define DPSTRINGS_DEFINE_TABLE
-#include "iconswap_strings.h"
+#include "iconswapglow_strings.h"
 
 void LocaleOpen(void)  {}
 void LocaleClose(void) {}

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Test of the Shell version (host/iconswap) with an independent icon reader.
+"""Test of the Shell version (host/iconswapglow) with an independent icon reader.
 
   coretest.py                      made-up icons in a temporary directory
   coretest.py <disk> <glow>...     a COPY of <disk> with real collections
 """
 import os, shutil, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROG = os.path.join(HERE, '..', 'host', 'iconswap')
-os.environ['ICONSWAP_DEFAULTS'] = '/nonexistent'            # not the ones of whoever runs this
+PROG = os.path.join(HERE, '..', 'host', 'iconswapglow')
+os.environ['ICONSWAPGLOW_DEFAULTS'] = '/nonexistent'            # not the ones of whoever runs this
 def L(d, o): return struct.unpack('>I', d[o:o+4])[0]
 def W(d, o): return struct.unpack('>H', d[o:o+2])[0]
 
@@ -68,7 +68,7 @@ def cycle(fix, glow, extra):
     after = snap(fix)
     changed = [n for n in before if after.get(n) != before[n]]
     new = [n for n in after if n not in before]
-    assert len(new) == 1 and new[0].startswith('IconSwap.undo'), new
+    assert len(new) == 1 and new[0].startswith('IconSwapGlow.undo'), new
     assert set(before) <= set(after)
     for n in changed:
         a, b = parse(before[n]), parse(after[n])
@@ -154,10 +154,10 @@ def synthetic():
         assert a['Text.info'] == b['Text.info']                       # nothing to give a document
         assert parse(a['Tools/COMMODITIES.info'])[1]['size'][:4] == struct.pack('>HH', 32, 32)
         # the user's default icons: alone, and before the collection's.  A program icon is good enough for a drawer.
-        c2 = snap(fix); undo(fix, b); defs = {'ICONSWAP_DEFAULTS': os.path.join(tmp, 'defs')}
+        c2 = snap(fix); undo(fix, b); defs = {'ICONSWAPGLOW_DEFAULTS': os.path.join(tmp, 'defs')}
         assert 'No default icon' in run(fix, 'DEFAULTS', env=defs, rc=10)
-        put(defs['ICONSWAP_DEFAULTS'], 'def_drawer.info', icon(2)); run(fix, 'DEFAULTS', env=defs, rc=10)     # not a GlowIcon
-        put(defs['ICONSWAP_DEFAULTS'], 'def_drawer.info', icon(3, 50, 50, glow=7))
+        put(defs['ICONSWAPGLOW_DEFAULTS'], 'def_drawer.info', icon(2)); run(fix, 'DEFAULTS', env=defs, rc=10)     # not a GlowIcon
+        put(defs['ICONSWAPGLOW_DEFAULTS'], 'def_drawer.info', icon(3, 50, 50, glow=7))
         for a1 in ([], ['FROM=' + g]):
             run(fix, *a1, 'DEFAULTS', 'REPLACE', env=defs); z = snap(fix)
             assert parse(z['My Stuff.info'])[1]['size'][:4] == struct.pack('>HH', 50, 50) and z['Text.info'] == b['Text.info']
@@ -204,11 +204,11 @@ def synthetic():
         d = open(p, 'rb').read(); assert d == icon(2, x=77, y=88), 'moved icon'
         open(p, 'wb').write(b['Tools.info']); assert snap(fix) == b
         # a write that fails half way: the old icon must be back
-        run(fix, 'FROM=' + g, 'REPLACE', env={'ICONSWAP_WRITE_FAIL': 'Tools.info'}, rc=10)
+        run(fix, 'FROM=' + g, 'REPLACE', env={'ICONSWAPGLOW_WRITE_FAIL': 'Tools.info'}, rc=10)
         assert snap(fix)['Tools.info'] == b['Tools.info'], 'half written icon'
         run(fix, 'UNDO'); assert snap(fix) == b
         # an undo file that was cut off
-        run(fix, 'FROM=' + g, 'REPLACE'); u = os.path.join(fix, 'IconSwap.undo1'); ud = open(u, 'rb').read()
+        run(fix, 'FROM=' + g, 'REPLACE'); u = os.path.join(fix, 'IconSwapGlow.undo1'); ud = open(u, 'rb').read()
         first = snap(fix); open(u, 'wb').write(ud[:-3]); run(fix, 'UNDO')
         left = [n for n in b if snap(fix)[n] != b[n]]; assert len(left) == 1, left
         for n in b: open(os.path.join(fix, n), 'wb').write(b[n])

@@ -9,10 +9,10 @@
  *   [Replace] [Undo] [Defaults...] [Export...] [About...]
  *   status line
  */
-#ifdef ICONSWAP_HOST
+#ifdef ICONSWAPGLOW_HOST
 #include "amiga_compat.h"
 #endif
-#include "iconswap.h"
+#include "iconswapglow.h"
 #include "draw.h"
 #include "gui.h"
 #include "version.h"
@@ -197,7 +197,7 @@ static void busy(struct Gui *g, BOOL on)
     g->tick = 0;
     for (i = 0; i <= G_PLANAR; i++) gad_set(g->g_gad[i], g->l.w, GA_Disabled, on);
     if (!on) buttons(g);
-#ifndef ICONSWAP_HOST
+#ifndef ICONSWAPGLOW_HOST
     {
         struct TagItem t[2];
         t[0].ti_Tag = on ? WA_BusyPointer : TAG_DONE; t[0].ti_Data = TRUE;
@@ -490,7 +490,7 @@ static void frames(struct Gui *g)
 static void about(struct Gui *g)
 {
     char b[600];
-    snprintf(b, sizeof(b), GS(MSG_ABOUT), ICONSWAP_VERTITLE, IconSwap_BuildStamp);
+    snprintf(b, sizeof(b), GS(MSG_ABOUT), ICONSWAPGLOW_VERTITLE, IconSwapGlow_BuildStamp);
     ask(g->l.w, b, GS(MSG_OK));
 }
 
@@ -589,7 +589,7 @@ static BOOL build(struct Gui *g)
     if (g->l.vis < 3 || g->ph < 20) return FALSE;
     p = g->l.scroll = mk_scroller(e, p, G_SCROLL, g->l.x + g->l.width + 2, y, g->l.vis * g->l.rowh + 4);
     if (!p) return FALSE;
-    g->l.w = win_open(e, ICONSWAP_VERTITLE, g->ww, wh, g->gl);
+    g->l.w = win_open(e, ICONSWAPGLOW_VERTITLE, g->ww, wh, g->gl);
     return g->l.w != NULL;
 }
 

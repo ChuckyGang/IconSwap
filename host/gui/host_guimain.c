@@ -1,6 +1,6 @@
 /* host_guimain.c - entry point of the Linux window build.
  *
- * With arguments: the command line, exactly as host/iconswap.
+ * With arguments: the command line, exactly as host/iconswapglow.
  * Without: the Amiga window (src/gui.c) on the SDL2 layer. */
 #include <stdio.h>
 #include <string.h>

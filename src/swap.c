@@ -2,14 +2,14 @@
  * swap.c - the collection of GlowIcons, the icons to replace, and what to
  * do with them.
  *
- * Before an icon is written, the old file goes into IconSwap.undo<n> in
+ * Before an icon is written, the old file goes into IconSwapGlow.undo<n> in
  * the directory that was fixed (one file per replacement run), so a run can
  * be taken back, also after a crash in the middle.  Format, big endian:
  *   "ISU1", then for every icon: UWORD path length, path (relative),
  *   ULONG size, the old file, ULONG CRC-32 of the new file, ULONG CRC-32
  *   of this record so far.
  */
-#include "iconswap.h"
+#include "iconswapglow.h"
 #include "locale_support.h"
 
 struct Block { struct Block *next; ULONG used; char mem[8000]; };
@@ -378,7 +378,7 @@ static ULONG gl(const UBYTE *p) { return ((ULONG)p[0] << 24) | ((ULONG)p[1] << 1
 static void undo_name(char *buf, const char *root, ULONG n)
 {
     char f[32];
-    snprintf(f, sizeof(f), "IconSwap.undo%lu", (unsigned long)n);
+    snprintf(f, sizeof(f), "IconSwapGlow.undo%lu", (unsigned long)n);
     is_join(buf, IS_PATHLEN, root, f);
 }
 

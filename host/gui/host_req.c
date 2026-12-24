@@ -4,7 +4,7 @@
  *
  * The two requesters are ordinary clients of the layer: they open a
  * window, create GadTools gadgets and run a message loop, exactly as
- * IconSwap's own dialogs do. */
+ * IconSwapGlow's own dialogs do. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -238,7 +238,7 @@ static LONG easy_run(struct Window *parent, struct EasyStruct *es, const char *b
             { WA_Left,   (IPTR)((scr->Width - W) / 2) },
             { WA_Top,    (IPTR)((scr->Height - H) / 2) },
             { WA_Width,  (IPTR)W }, { WA_Height, (IPTR)H },
-            { WA_Title,  (IPTR)(es->es_Title ? (char *)es->es_Title : "IconSwap") },
+            { WA_Title,  (IPTR)(es->es_Title ? (char *)es->es_Title : "IconSwapGlow") },
             { WA_Gadgets,(IPTR)glist },
             { WA_IDCMP,  IDCMP_GADGETUP | IDCMP_VANILLAKEY },
             { WA_Flags,  WFLG_DRAGBAR | WFLG_DEPTHGADGET | WFLG_ACTIVATE },

@@ -2,7 +2,7 @@
 #define DRAW_H
 /*
  * draw.h - what the windows have in common: the screen, pens, icon
- * pictures, a list that draws its own rows.  Include it after "iconswap.h".
+ * pictures, a list that draws its own rows.  Include it after "iconswapglow.h".
  */
 #include <exec/types.h>
 #include <exec/memory.h>

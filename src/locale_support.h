@@ -1,8 +1,8 @@
 /*
- * locale_support.h - locale.library catalog support for IconSwap.
+ * locale_support.h - locale.library catalog support for IconSwapGlow.
  *
- * The translatable strings live in catalogs/IconSwap.cd; the C ids and
- * built-in English defaults are generated from it into iconswap_strings.h
+ * The translatable strings live in catalogs/IconSwapGlow.cd; the C ids and
+ * built-in English defaults are generated from it into iconswapglow_strings.h
  * (support/gencat.py, run by the Makefile).
  *
  * locale.library only exists on AmigaOS 2.1 (Kickstart v38) and later.  On
@@ -14,9 +14,9 @@
 #define LOCALE_SUPPORT_H
 
 #include <exec/types.h>
-#include "iconswap_strings.h"
+#include "iconswapglow_strings.h"
 
-/* Open locale.library (v38+) and IconSwap.catalog for the user's preferred
+/* Open locale.library (v38+) and IconSwapGlow.catalog for the user's preferred
  * language.  No-op when locale.library is unavailable. */
 void LocaleOpen(void);
 void LocaleClose(void);

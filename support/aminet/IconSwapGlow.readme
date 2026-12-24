@@ -6,12 +6,12 @@ Version:      @VERSION@
 Architecture: m68k-amigaos >= 3.0.0
 Distribution: Aminet
 
-IconSwap goes through all icons on a disk, finds the old plain ones, and
+IconSwapGlow goes through all icons on a disk, finds the old plain ones, and
 gives them the picture of a GlowIcon.  It shows the old and the new picture
 side by side before anything is changed.
 
 The archive is called IconSwapGlow because there is an older, different
-IconSwap in gfx/conv, by Uwe Roehm. That one swaps icon colours between
+IconSwapGlow in gfx/conv, by Uwe Roehm. That one swaps icon colours between
 the 1.3 and 2.0 styles.
 
 
@@ -48,12 +48,12 @@ REQUIREMENTS
 
 INSTALLATION
 
- Copy IconSwap and its icon to any drawer.
+ Copy IconSwapGlow and its icon to any drawer.
 
 
 SOURCE AND BUG REPORTS
 
- https://github.com/ChuckyGang/IconSwap
+ https://github.com/ChuckyGang/IconSwapGlow
 
 
 HISTORY

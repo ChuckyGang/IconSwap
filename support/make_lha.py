@@ -10,7 +10,7 @@ smaller is stored (-lh0-).
 Usage:
   python3 support/make_lha.py output.lha arcpath:realpath ...
   python3 support/make_lha.py --store output.lha arcpath:realpath ...
-  e.g. make_lha.py out.lha IconSwap/IconSwap:out/IconSwap
+  e.g. make_lha.py out.lha IconSwapGlow/IconSwapGlow:out/IconSwapGlow
 """
 
 import heapq

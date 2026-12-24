@@ -1,5 +1,5 @@
 /*
- * iconswap.h - everything the parts of IconSwap share.
+ * iconswapglow.h - everything the parts of IconSwapGlow share.
  *
  *   util.c        strings, paths, CRC
  *   icon.c        one .info file: parse, decode the picture, swap it
@@ -7,10 +7,10 @@
  *   cli.c gui.c   the two front ends
  *   plat_*.c      the operating system (Amiga / Linux)
  */
-#ifndef ICONSWAP_H
-#define ICONSWAP_H
+#ifndef ICONSWAPGLOW_H
+#define ICONSWAPGLOW_H
 
-#ifdef ICONSWAP_HOST
+#ifdef ICONSWAPGLOW_HOST
 #include "amiga_compat.h"
 #else
 #include <exec/types.h>

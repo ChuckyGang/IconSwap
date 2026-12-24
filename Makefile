@@ -1,12 +1,12 @@
-# IconSwap - gives old icons the picture of a GlowIcon, AmigaOS 3.0+
+# IconSwapGlow - gives old icons the picture of a GlowIcon, AmigaOS 3.0+
 #
 # Toolchains supported (auto-detected, override with TOOLCHAIN=...):
 #   bartman - m68k-amiga-elf-gcc (Bartman/Abyss VSCode extension), ELF + elf2hunk
 #   bebbo   - m68k-amigaos-gcc   (Bebbo's amiga-gcc), native hunk output
 #
-#   make                      Amiga binary (out/IconSwap)
-#   make linux                native Linux CLI (host/iconswap)
-#   make linux-gui            native Linux window (host/iconswap-gui), needs libsdl2-dev
+#   make                      Amiga binary (out/IconSwapGlow)
+#   make linux                native Linux CLI (host/iconswapglow)
+#   make linux-gui            native Linux window (host/iconswapglow-gui), needs libsdl2-dev
 #   make TOOLCHAIN=bebbo AMIGA=/opt/amiga
 #   make TOOLCHAIN=bartman BARTMAN=/path/to/bartman/bin/linux
 
@@ -23,7 +23,7 @@ ifeq ($(origin TOOLCHAIN),undefined)
   endif
 endif
 
-program = out/IconSwap
+program = out/IconSwapGlow
 
 ifeq ($(TOOLCHAIN),bartman)
   CC       := $(BARTMAN)/opt/bin/m68k-amiga-elf-gcc
@@ -82,10 +82,10 @@ src_obj := $(addprefix obj/,$(patsubst src/%.c,%.o,$(src_c)))
 objects := $(src_obj) $(TC_SUPPORT_OBJ)
 
 # --- Localization (locale.library catalogs) ----------------------------------
-# catalogs/IconSwap.cd is the single source of truth for translatable strings.
-# It generates src/iconswap_strings.h (ids + built-in English defaults).
-CD_FILE   := catalogs/IconSwap.cd
-STRINGS_H := src/iconswap_strings.h
+# catalogs/IconSwapGlow.cd is the single source of truth for translatable strings.
+# It generates src/iconswapglow_strings.h (ids + built-in English defaults).
+CD_FILE   := catalogs/IconSwapGlow.cd
+STRINGS_H := src/iconswapglow_strings.h
 GENCAT    := support/gencat.py
 
 .PHONY: all clean icon FORCE amiga linux strings test catalog-template catalog
@@ -123,7 +123,7 @@ catalog-check:
 	@python3 $(GENCAT) check $(CD_FILE) catalogs/$(LANG).ct
 catalog:
 	@mkdir -p catalogs/$(LANG)
-	@python3 $(GENCAT) catalog $(CD_FILE) catalogs/$(LANG).ct catalogs/$(LANG)/IconSwap.catalog
+	@python3 $(GENCAT) catalog $(CD_FILE) catalogs/$(LANG).ct catalogs/$(LANG)/IconSwapGlow.catalog
 .PHONY: catalog-update catalog-check
 
 # Tests on Linux (test/guitest.py is for the window, after make linux-gui)
@@ -135,24 +135,24 @@ icon: $(program).info
 
 # The archive, from what is in out/ (does not compile anything; the release
 # job uses it too).
-LHA ?= out/IconSwap.lha
+LHA ?= out/IconSwapGlow.lha
 lha:
-	@python3 $(GENCAT) ct $(CD_FILE) obj/IconSwap.ct yourlanguage
+	@python3 $(GENCAT) ct $(CD_FILE) obj/IconSwapGlow.ct yourlanguage
 	@python3 support/make_lha.py $(LHA) \
-	    IconSwap/IconSwap:$(program) \
-	    IconSwap/IconSwap.info:$(program).info \
-	    IconSwap/README.md:README.md \
-	    IconSwap/LICENSE:LICENSE \
-	    IconSwap/Catalogs/IconSwap.cd:$(CD_FILE) \
-	    IconSwap/Catalogs/IconSwap.ct:obj/IconSwap.ct \
-	    IconSwap/Catalogs/README.txt:catalogs/README.txt \
-	    IconSwap/support/gencat.py:support/gencat.py
+	    IconSwapGlow/IconSwapGlow:$(program) \
+	    IconSwapGlow/IconSwapGlow.info:$(program).info \
+	    IconSwapGlow/README.md:README.md \
+	    IconSwapGlow/LICENSE:LICENSE \
+	    IconSwapGlow/Catalogs/IconSwapGlow.cd:$(CD_FILE) \
+	    IconSwapGlow/Catalogs/IconSwapGlow.ct:obj/IconSwapGlow.ct \
+	    IconSwapGlow/Catalogs/README.txt:catalogs/README.txt \
+	    IconSwapGlow/support/gencat.py:support/gencat.py
 
 # Both files for Aminet. The version comes from version.h.
 aminet: all
 	@mkdir -p out/aminet
 	@$(MAKE) --no-print-directory lha LHA=out/aminet/IconSwapGlow.lha
-	@v=$$(sed -n 's/^#define ICONSWAP_VERNUM *"\(.*\)".*/\1/p' src/version.h); \
+	@v=$$(sed -n 's/^#define ICONSWAPGLOW_VERNUM *"\(.*\)".*/\1/p' src/version.h); \
 	  test -n "$$v" && sed "s/@VERSION@/$$v/" support/aminet/IconSwapGlow.readme >out/aminet/IconSwapGlow.readme
 
 .PHONY: lha aminet

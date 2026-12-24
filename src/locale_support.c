@@ -1,5 +1,5 @@
 /*
- * locale_support.c - locale.library catalog support for IconSwap.
+ * locale_support.c - locale.library catalog support for IconSwapGlow.
  *
  * See locale_support.h.  Kept deliberately small so it can be the only file
  * that needs <proto/locale.h>; everything else just calls GS(MSG_xxx).
@@ -15,12 +15,12 @@
 
 /* Instantiate the built-in English default table here (one definition). */
 #define DPSTRINGS_DEFINE_TABLE
-#include "iconswap_strings.h"
+#include "iconswapglow_strings.h"
 #undef DPSTRINGS_DEFINE_TABLE
 
 /* proto/locale.h declares this; we own the single definition. */
 struct LocaleBase     *LocaleBase       = NULL;
-static struct Catalog *IconSwapCatalog = NULL;
+static struct Catalog *IconSwapGlowCatalog = NULL;
 
 void LocaleOpen(void)
 {
@@ -34,16 +34,16 @@ void LocaleOpen(void)
             { OC_Version,         1 },
             { TAG_DONE,           0 },
         };
-        IconSwapCatalog = OpenCatalogA(NULL, (STRPTR)"IconSwap.catalog", tags);
+        IconSwapGlowCatalog = OpenCatalogA(NULL, (STRPTR)"IconSwapGlow.catalog", tags);
     }
 }
 
 void LocaleClose(void)
 {
     if (LocaleBase) {
-        if (IconSwapCatalog) {
-            CloseCatalog(IconSwapCatalog);
-            IconSwapCatalog = NULL;
+        if (IconSwapGlowCatalog) {
+            CloseCatalog(IconSwapGlowCatalog);
+            IconSwapGlowCatalog = NULL;
         }
         CloseLibrary((struct Library *)LocaleBase);
         LocaleBase = NULL;
@@ -59,7 +59,7 @@ CONST_STRPTR GetDPString(LONG id)
      * would return `def` for a NULL catalog itself, but emulated or stubbed
      * locale libraries have been seen returning NULL instead, which blanks
      * every string.  GetCatalogStr returns `def` for an id the catalog lacks. */
-    if (LocaleBase && IconSwapCatalog)
-        return (CONST_STRPTR)GetCatalogStr(IconSwapCatalog, id, (STRPTR)def);
+    if (LocaleBase && IconSwapGlowCatalog)
+        return (CONST_STRPTR)GetCatalogStr(IconSwapGlowCatalog, id, (STRPTR)def);
     return def;
 }

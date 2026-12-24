@@ -298,7 +298,7 @@ void  ColdReboot(void);
 void  SetIoErr(LONG err);
 void  host_set_ioerr(LONG err);
 
-/* ---- additions for the IconSwap core ---- */
+/* ---- additions for the IconSwapGlow core ---- */
 #ifndef CMD_UPDATE
 #define CMD_UPDATE 4
 #endif

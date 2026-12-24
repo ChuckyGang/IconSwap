@@ -1,9 +1,9 @@
-/* host_gui.h - Intuition / GadTools / graphics / ASL as the IconSwap GUI
+/* host_gui.h - Intuition / GadTools / graphics / ASL as the IconSwapGlow GUI
  * uses them, for the Linux build.
  *
  * The Amiga GUI source (src/partview*.c, diskselect.c, main.c ...) is
  * compiled unchanged against these declarations; host_gui.c implements
- * them on SDL2.  Only what IconSwap actually touches is here: the structs
+ * them on SDL2.  Only what IconSwapGlow actually touches is here: the structs
  * carry the fields the GUI reads, in whatever layout is convenient - none
  * of them is ever exchanged with real AmigaOS.
  *

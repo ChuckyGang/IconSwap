@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The window (host/iconswap-gui) driven by a script, without a display."""
+"""The window (host/iconswapglow-gui) driven by a script, without a display."""
 import os, shutil, subprocess, sys, tempfile
 sys.argv = sys.argv[:1]
 import coretest as c                                    # runs the core test first
-GUI = os.path.join(c.HERE, '..', 'host', 'iconswap-gui')
+GUI = os.path.join(c.HERE, '..', 'host', 'iconswapglow-gui')
 def gui(tmp, size, lines, rc=0):
     s = os.path.join(tmp, 'script'); open(s, 'w').write('\n'.join(lines) + '\n')
-    r = subprocess.run([GUI], capture_output=True, timeout=60, env=dict(os.environ, ICONSWAP_GUI_HEADLESS='1',
-                       ICONSWAP_GUI_SIZE=size, ICONSWAP_GUI_SCRIPT=s))
+    r = subprocess.run([GUI], capture_output=True, timeout=60, env=dict(os.environ, ICONSWAPGLOW_GUI_HEADLESS='1',
+                       ICONSWAPGLOW_GUI_SIZE=size, ICONSWAPGLOW_GUI_SCRIPT=s))
     out = r.stdout.decode('latin-1')
     assert r.returncode == rc, (r.returncode, out[-1500:], r.stderr.decode()[-2500:])
     return out
@@ -38,16 +38,16 @@ for size in ('800x600', '640x256'):
     assert len(s) == 1 and s != {wh(16)}, (size, s)
     c.undo(fix, before)
     # "Make default": writes the file (makes the drawer), and the main window uses it at once
-    os.environ['ICONSWAP_DEFAULTS'] = os.path.join(tmp, 'defs')
+    os.environ['ICONSWAPGLOW_DEFAULTS'] = os.path.join(tmp, 'defs')
     gui(tmp, size, start + key + ['gadid %d' % PICK, 'wclick 40 60', 'gadid 6', 'esc', 'gadid %d' % REPLACE])
     d = open(os.path.join(tmp, 'defs', 'def_drawer.info'), 'rb').read()
     assert d == open(os.path.join(g, 'A.info'), 'rb').read() and {size_of(n + '.info') for n in 'ABC'} == {wh(40)}
     c.undo(fix, before)
-    os.environ['ICONSWAP_DEFAULTS'] = '/nonexistent/x'
+    os.environ['ICONSWAPGLOW_DEFAULTS'] = '/nonexistent/x'
     gui(tmp, size, start + key + ['gadid %d' % PICK, 'wclick 40 60', 'gadid 6', 'esc'])
     assert not os.path.exists('/nonexistent')
     # the window with the default icons: fill, choose for a program, clear; a cleared default is gone from the list
-    defs = os.environ['ICONSWAP_DEFAULTS'] = os.path.join(tmp, 'defs2'); rd = lambda *p: open(os.path.join(*p), 'rb').read()
+    defs = os.environ['ICONSWAPGLOW_DEFAULTS'] = os.path.join(tmp, 'defs2'); rd = lambda *p: open(os.path.join(*p), 'rb').read()
     gui(tmp, size, ['gadid 19', 'expect Default icons', 'gadid 20', 'set 2 ' + g, 'expect Default icons', 'esc'])
     assert sorted(os.listdir(defs)) == ['def_drawer.info', 'def_tool.info'] and rd(defs, 'def_drawer.info') == rd(g, 'def_drawer.info')
     gui(tmp, size, ['gadid 19', 'gadid 13', 'gadid 3', 'set 2 ' + g, 'wclick 130 60', 'enter', 'gadid 21'])
@@ -59,7 +59,7 @@ for size in ('800x600', '640x256'):
     assert sorted(c.snap(os.path.join(tmp, 'IconPack'))) == ['A.info', 'Ed.info', 'def_drawer.info', 'def_tool.info']
     # cancel, about, empty choices, quit
     gui(tmp, size, start + ['gadid %d' % PICK, 'expect Now', ] if 0 else start + key + ['gadid %d' % PICK, 'expect Pick an icon', 'esc',
-        'gadid %d' % GENERIC, 'gadid %d' % TICKALL, 'gadid 18', 'expect github.com/ChuckyGang/IconSwap', 'esc', 'wclick 9 5'])
+        'gadid %d' % GENERIC, 'gadid %d' % TICKALL, 'gadid 18', 'expect github.com/ChuckyGang/IconSwapGlow', 'esc', 'wclick 9 5'])
     assert c.snap(fix) == before
     shutil.rmtree(tmp)
 print('guitest: all OK')

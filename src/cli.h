@@ -1,6 +1,6 @@
 #ifndef CLI_H
 #define CLI_H
-#include "iconswap.h"
+#include "iconswapglow.h"
 
 #define CLI_NO_ARGS (-1)    /* no arguments: open the window */
 

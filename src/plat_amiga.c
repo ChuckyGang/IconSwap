@@ -6,7 +6,7 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 
-#include "iconswap.h"
+#include "iconswapglow.h"
 
 extern struct ExecBase   *SysBase;
 extern struct DosLibrary *DOSBase;
@@ -111,7 +111,7 @@ BOOL plat_delete(const char *path)
 }
 
 /* ENVARC: keeps them where settings belong: they survive a new version. */
-void plat_defdir(char *buf, ULONG size) { is_strlcpy(buf, "ENVARC:IconSwap", size); }
+void plat_defdir(char *buf, ULONG size) { is_strlcpy(buf, "ENVARC:IconSwapGlow", size); }
 
 BOOL plat_mkdir(const char *path)
 {

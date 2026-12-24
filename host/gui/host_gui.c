@@ -1,15 +1,15 @@
-/* host_gui.c - Intuition + graphics.library as IconSwap uses them, on SDL2.
+/* host_gui.c - Intuition + graphics.library as IconSwapGlow uses them, on SDL2.
  *
- * One SDL window is the "screen".  IconSwap's windows live inside it as
+ * One SDL window is the "screen".  IconSwapGlow's windows live inside it as
  * 8-bit indexed pixel buffers (pens, as on the Amiga) that this file
  * composes and presents.  Each window keeps its contents (no damage /
  * refresh cycle), and input always goes to the most recently opened
- * window - every IconSwap dialog is modal in practice.
+ * window - every IconSwapGlow dialog is modal in practice.
  *
  * Gadgets and menus are in host_gadtools.c, requesters in host_req.c.
  *
- * Testing without a display: ICONSWAP_GUI_HEADLESS=1 skips SDL video
- * entirely, ICONSWAP_GUI_SCRIPT=<file> feeds input events and takes
+ * Testing without a display: ICONSWAPGLOW_GUI_HEADLESS=1 skips SDL video
+ * entirely, ICONSWAPGLOW_GUI_SCRIPT=<file> feeds input events and takes
  * screenshots (see hg_script_step). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,7 +45,7 @@ static struct HSurf hg_base;            /* desktop + screen bar */
 static uint32_t hg_pal[256];
 static int      hg_penref[128];
 static Uint32   hg_last_present;
-static char     hg_scr_title[160] = "IconSwap";
+static char     hg_scr_title[160] = "IconSwapGlow";
 
 /* mouse tracking */
 enum { TR_NONE, TR_DRAG, TR_SIZE, TR_CLOSE, TR_GAD };
@@ -534,11 +534,11 @@ BOOL hg_ensure(void)
 
     if (hg_ready) return TRUE;
 
-    hg_headless = getenv("ICONSWAP_GUI_HEADLESS") != NULL;
-    if ((e = getenv("ICONSWAP_GUI_SIZE")) != NULL) sscanf(e, "%dx%d", &W, &H);
+    hg_headless = getenv("ICONSWAPGLOW_GUI_HEADLESS") != NULL;
+    if ((e = getenv("ICONSWAPGLOW_GUI_SIZE")) != NULL) sscanf(e, "%dx%d", &W, &H);
     if (W < 640) W = 640;
     if (H < 200) H = 200;
-    if ((e = getenv("ICONSWAP_GUI_SCRIPT")) != NULL) {
+    if ((e = getenv("ICONSWAPGLOW_GUI_SCRIPT")) != NULL) {
         hg_script = fopen(e, "r");
         if (!hg_script) fprintf(stderr, "gui-script: cannot open %s\n", e);
     }
@@ -556,24 +556,24 @@ BOOL hg_ensure(void)
     if (!hg_headless) {
         SDL_DisplayMode dm;
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0) {
-            fprintf(stderr, "IconSwap: cannot open a display (%s).\n"
-                            "Use the command-line mode instead: iconswap-gui ?\n", SDL_GetError());
+            fprintf(stderr, "IconSwapGlow: cannot open a display (%s).\n"
+                            "Use the command-line mode instead: iconswapglow-gui ?\n", SDL_GetError());
             return FALSE;
         }
-        if ((e = getenv("ICONSWAP_GUI_SCALE")) != NULL) hg_scale = atoi(e);
+        if ((e = getenv("ICONSWAPGLOW_GUI_SCALE")) != NULL) hg_scale = atoi(e);
         else if (SDL_GetCurrentDisplayMode(0, &dm) == 0) {
             /* largest whole-number scale that still leaves room on the desktop */
             while (hg_scale < 4 && W * (hg_scale + 1) <= dm.w * 9 / 10 &&
                                    H * (hg_scale + 1) <= dm.h * 85 / 100) hg_scale++;
         }
         if (hg_scale < 1 || hg_scale > 4) hg_scale = 1;
-        sdl_win = SDL_CreateWindow("IconSwap", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        sdl_win = SDL_CreateWindow("IconSwapGlow", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                    W * hg_scale, H * hg_scale, SDL_WINDOW_RESIZABLE);
-        if (!sdl_win) { fprintf(stderr, "IconSwap: %s\n", SDL_GetError()); return FALSE; }
+        if (!sdl_win) { fprintf(stderr, "IconSwapGlow: %s\n", SDL_GetError()); return FALSE; }
         SDL_SetWindowMinimumSize(sdl_win, 640 * hg_scale, 400 * hg_scale);
         sdl_ren = SDL_CreateRenderer(sdl_win, -1, 0);
         if (!sdl_ren) sdl_ren = SDL_CreateRenderer(sdl_win, -1, SDL_RENDERER_SOFTWARE);
-        if (!sdl_ren) { fprintf(stderr, "IconSwap: %s\n", SDL_GetError()); return FALSE; }
+        if (!sdl_ren) { fprintf(stderr, "IconSwapGlow: %s\n", SDL_GetError()); return FALSE; }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
         cur_arrow = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_ARROW);
         cur_size  = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZEWE);

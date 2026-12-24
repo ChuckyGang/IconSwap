@@ -1,5 +1,5 @@
 /* Host (Linux) compatibility shim: the AmigaOS types, constants and
- * prototypes the shared IconSwap sources use, so the src/ files compile
+ * prototypes the shared IconSwapGlow sources use, so the src/ files compile
  * unmodified with plain gcc.  Only the image-file path is functional;
  * exec device opens fail cleanly. */
 #ifndef AMIGA_COMPAT_H

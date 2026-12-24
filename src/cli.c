@@ -1,17 +1,17 @@
 /*
  * cli.c - the Shell interface.
  *
- *   IconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>] [LIST]
- *   IconSwap <disk or drawer> FROM=<GlowIcons> REPLACE
- *   IconSwap <disk or drawer> UNDO
- *   IconSwap <disk or drawer> EXPORT=<drawer>
- *   IconSwap <disk or drawer> PLANAR [FROM=<old icons>]
+ *   IconSwapGlow <disk or drawer> FROM=<GlowIcons> [FROM2=<more>] [LIST]
+ *   IconSwapGlow <disk or drawer> FROM=<GlowIcons> REPLACE
+ *   IconSwapGlow <disk or drawer> UNDO
+ *   IconSwapGlow <disk or drawer> EXPORT=<drawer>
+ *   IconSwapGlow <disk or drawer> PLANAR [FROM=<old icons>]
  *
  * Without DRAWERS, PROGRAMS, DOCUMENTS or DISKS it is drawers only.
  * DEFAULTS uses the default icon of the kind where no name matches,
  * NEWICONS replaces NewIcons as well.
  */
-#ifdef ICONSWAP_HOST
+#ifdef ICONSWAPGLOW_HOST
 #include "amiga_compat.h"
 #include <dos/rdargs.h>
 #else
@@ -20,7 +20,7 @@
 #include <dos/rdargs.h>
 #include <proto/dos.h>
 #endif
-#include "iconswap.h"
+#include "iconswapglow.h"
 #include "cli.h"
 #include "version.h"
 #include "locale_support.h"
@@ -47,7 +47,7 @@ static BOOL cli_progress(void *ud, const char *what, ULONG n)
 
 static LONG usage(void)
 {
-    outf(GS(MSG_CLI_USAGE), ICONSWAP_VERTITLE);
+    outf(GS(MSG_CLI_USAGE), ICONSWAPGLOW_VERTITLE);
     outf("%s\n", TEMPLATE);
     return RETURN_ERROR;
 }

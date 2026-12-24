@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gencat.py - IconSwap catalog toolchain (CatComp/FlexCat-compatible .cd workflow).
+gencat.py - IconSwapGlow catalog toolchain (CatComp/FlexCat-compatible .cd workflow).
 
 The .cd "catalog description" file is the single source of truth for every
 translatable string.  This script replaces the parts of the FlexCat/CatComp
@@ -100,7 +100,7 @@ def _unescape(s):
 
 def parse_cd(path, want_text=True):
     """Parse a .cd (or .ct) file.  Returns (header_dict, [Msg, ...])."""
-    header = {"language": "english", "version": "0", "name": "IconSwap"}
+    header = {"language": "english", "version": "0", "name": "IconSwapGlow"}
     msgs = []
     next_id = 0
     pending_comments = []
@@ -308,7 +308,7 @@ def _write_ct(cd, out, lang, old=None, old_header=None):
     lines.append("## language %s" % lang)
     lines.append("## codeset 0")
     lines.append(";")
-    lines.append("; IconSwap translation.  Source of the English text: %s" % cd.split("/")[-1])
+    lines.append("; IconSwapGlow translation.  Source of the English text: %s" % cd.split("/")[-1])
     lines.append("; Translate the line under each identifier.")
     lines.append(";   * keep every %-placeholder (%s %lu %ld ...): same count, same order")
     lines.append(";   * keep the \"|\" separators of button rows (\"OK|Cancel\")")
@@ -424,7 +424,7 @@ def gen_catalog(cd, ct, out):
     cd_header, _ = parse_cd(cd)
     ct_header, _ = parse_cd(ct)
     lang = ct_header.get("language", "unknown")
-    name = cd_header.get("name", "IconSwap")
+    name = cd_header.get("name", "IconSwapGlow")
     ver = cd_header.get("version", "0")
 
     # Ids come from the .cd by identifier, never from the numbers in the .ct:

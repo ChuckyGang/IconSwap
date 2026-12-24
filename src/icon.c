@@ -9,7 +9,7 @@
  * All offsets come from the file, so everything is checked against its
  * length.  Bytes are read one at a time: any alignment, any byte order.
  */
-#include "iconswap.h"
+#include "iconswapglow.h"
 
 #define DO_SIZE   78
 #define DO_GAD_W  12

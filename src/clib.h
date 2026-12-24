@@ -1,5 +1,5 @@
 /*
- * clib.h - Minimal C library declarations for IconSwap.
+ * clib.h - Minimal C library declarations for IconSwapGlow.
  *
  * -nostdlib build: this replaces <string.h>, <stdio.h>, <stdlib.h>.
  *

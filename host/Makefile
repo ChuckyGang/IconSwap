@@ -1,15 +1,15 @@
-# Host (Linux) IconSwap: the CLI (plain gcc) and the window (needs libsdl2-dev).
+# Host (Linux) IconSwapGlow: the CLI (plain gcc) and the window (needs libsdl2-dev).
 CORE = util icon swap clib cli build
 CORESRC = $(addprefix ../src/,$(addsuffix .c,$(CORE)))
 SRCS = $(CORESRC) plat_host.c amiga_shim.c host_rdargs.c host_locale.c host_main.c
 CFLAGS = -O2 -g -Wall -Wno-pointer-sign -Wno-format -Wno-format-security -Wno-stringop-truncation \
          -Wno-builtin-declaration-mismatch \
-         -DICONSWAP_HOST=1 -I . -I inc -I ../src
-STRINGS_H = ../src/iconswap_strings.h
-all: iconswap
+         -DICONSWAPGLOW_HOST=1 -I . -I inc -I ../src
+STRINGS_H = ../src/iconswapglow_strings.h
+all: iconswapglow
 
-iconswap: $(SRCS) $(wildcard ../src/*.h) $(STRINGS_H) amiga_compat.h
-	gcc $(CFLAGS) -o iconswap $(SRCS)
+iconswapglow: $(SRCS) $(wildcard ../src/*.h) $(STRINGS_H) amiga_compat.h
+	gcc $(CFLAGS) -o iconswapglow $(SRCS)
 
 # Linux window: the Amiga GUI source (../src/gui.c) on the Intuition /
 # GadTools layer over SDL2 in gui/.  With arguments it is the CLI.
@@ -23,14 +23,14 @@ GOBJS  = $(addprefix $(GOBJ)/,$(notdir $(GSRCS:.c=.o)))
 GFLAGS = -O2 -g -Wall -Wno-pointer-sign -Wno-format -Wno-format-security \
          -Wno-stringop-truncation -Wno-unused-function -Wno-builtin-declaration-mismatch \
          -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast \
-         -DICONSWAP_HOST=1 -DICONSWAP_HOST_GUI=1 -I gui -I gui/inc -I ../src $(SDL_CFLAGS)
+         -DICONSWAPGLOW_HOST=1 -DICONSWAPGLOW_HOST_GUI=1 -I gui -I gui/inc -I ../src $(SDL_CFLAGS)
 vpath %.c ../src gui .
 
-$(STRINGS_H): ../catalogs/IconSwap.cd ../support/gencat.py
-	python3 ../support/gencat.py header ../catalogs/IconSwap.cd $(STRINGS_H)
+$(STRINGS_H): ../catalogs/IconSwapGlow.cd ../support/gencat.py
+	python3 ../support/gencat.py header ../catalogs/IconSwapGlow.cd $(STRINGS_H)
 
-gui: iconswap-gui
-iconswap-gui: $(GOBJS)
+gui: iconswapglow-gui
+iconswapglow-gui: $(GOBJS)
 	gcc -o $@ $(GOBJS) $(SDL_LIBS)
 $(GOBJ)/%.o: %.c $(GHDRS) | $(GOBJ)
 	@echo "  CC $<"; gcc $(GFLAGS) -c -o $@ $<
@@ -38,7 +38,7 @@ $(GOBJ):
 	mkdir -p $(GOBJ)
 
 clean:
-	rm -f iconswap iconswap-gui
+	rm -f iconswapglow iconswapglow-gui
 	rm -rf $(GOBJ)
 
 .PHONY: all gui clean

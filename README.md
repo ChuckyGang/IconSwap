@@ -1,13 +1,13 @@
-# IconSwap
+# IconSwapGlow
 
 Gives old, plain Amiga icons the picture of a GlowIcon, many at a time.
 
 You installed GlowIcons, but the kit has no icons for half of your drawers, and
-now the disk is a mix of two styles. IconSwap goes through all icons, suggests a
+now the disk is a mix of two styles. IconSwapGlow goes through all icons, suggests a
 GlowIcon for each old one, shows you both pictures, and replaces the ones you
 tick.
 
-https://github.com/ChuckyGang/IconSwap
+https://github.com/ChuckyGang/IconSwapGlow
 
 ## Using it
 
@@ -38,7 +38,7 @@ What an icon gets:
 
 ## Default icons
 
-IconSwap comes without icons of its own. You choose which ones are your
+IconSwapGlow comes without icons of its own. You choose which ones are your
 defaults, and it remembers them:
 
 * **Defaults...** shows them, one for each kind. **Choose...** picks one from
@@ -49,7 +49,7 @@ defaults, and it remembers them:
 * In the **Pick icon...** window, **Make default** makes the picture you clicked
   the default for the kind shown at the top left.
 
-They are ordinary icon files in the drawer `ENVARC:IconSwap`, so you can also
+They are ordinary icon files in the drawer `ENVARC:IconSwapGlow`, so you can also
 copy a GlowIcon there yourself, with one of these names:
 
 `def_drawer.info`, `def_tool.info` (programs), `def_project.info` (documents),
@@ -62,7 +62,7 @@ With a default set you do not need a collection at all. Without one, the
 
 **Export...** saves all GlowIcons of a disk or drawer in a drawer of their own, to
 use on another Amiga: choose that drawer under **Icons** there. First choose
-where the icons are, then where to save them. IconSwap never writes over
+where the icons are, then where to save them. IconSwapGlow never writes over
 anything: if the drawer you choose is not empty, it makes a new drawer `IconPack`
 in it.
 
@@ -95,7 +95,7 @@ Only the picture and its size. Position, the drawer's window, tooltypes, default
 tool and stack stay as they are, and so do the file's protection bits and
 comment.
 
-The old icons are saved in a file `IconSwap.undo1` (then `2`, `3`...) in the disk
+The old icons are saved in a file `IconSwapGlow.undo1` (then `2`, `3`...) in the disk
 or drawer you chose to fix. **Undo** takes back the newest one, also after a
 restart. Delete these files when you are happy with the result.
 
@@ -115,11 +115,11 @@ in the same file.
 ## Shell
 
 ```
-IconSwap SYS: FROM=Work:GlowIcons                     show what would change
-IconSwap SYS: FROM=Work:GlowIcons DEFAULTS REPLACE    change it
-IconSwap SYS: UNDO                                    take the last change back
-IconSwap SYS: EXPORT=Work:MyPack                      save its GlowIcons as a pack
-IconSwap SYS: PLANAR FROM=Work:OldIcons               old-style pictures for 3.1
+IconSwapGlow SYS: FROM=Work:GlowIcons                     show what would change
+IconSwapGlow SYS: FROM=Work:GlowIcons DEFAULTS REPLACE    change it
+IconSwapGlow SYS: UNDO                                    take the last change back
+IconSwapGlow SYS: EXPORT=Work:MyPack                      save its GlowIcons as a pack
+IconSwapGlow SYS: PLANAR FROM=Work:OldIcons               old-style pictures for 3.1
 ```
 
 `DRAWERS` (default), `PROGRAMS`, `DOCUMENTS` and `DISKS` choose the kinds,
@@ -128,7 +128,7 @@ IconSwap SYS: PLANAR FROM=Work:OldIcons               old-style pictures for 3.1
 
 ## Translations
 
-IconSwap uses locale.library. See `catalogs/README.txt`.
+IconSwapGlow uses locale.library. See `catalogs/README.txt`.
 
 ## Building
 

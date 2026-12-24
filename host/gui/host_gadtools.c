@@ -1,4 +1,4 @@
-/* host_gadtools.c - the GadTools gadget kinds and menus IconSwap uses,
+/* host_gadtools.c - the GadTools gadget kinds and menus IconSwapGlow uses,
  * for the Linux build (see host_gui.c).
  *
  * Six kinds: button, checkbox, cycle, string, listview, text.  Gadgets are

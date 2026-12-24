@@ -1,5 +1,5 @@
 /* util.c - strings, paths, CRC-32. */
-#include "iconswap.h"
+#include "iconswapglow.h"
 
 UBYTE is_upper(UBYTE c)
 {

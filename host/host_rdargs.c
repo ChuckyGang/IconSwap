@@ -1,6 +1,6 @@
 /* host_rdargs.c - AmigaOS ReadArgs over argv for the host build.
  *
- * Implements the subset of the ReadArgs template language IconSwap's CLI
+ * Implements the subset of the ReadArgs template language IconSwapGlow's CLI
  * uses: NAME, NAME/S (switch), NAME/K (keyword with value), NAME/M
  * (multiple strings), NAME/A (required).  /N and /F are not needed by
  * the template and are treated as /K.

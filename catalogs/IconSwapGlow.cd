@@ -1,4 +1,4 @@
-; IconSwap.cd - every text of the program. Append new messages at the END:
+; IconSwapGlow.cd - every text of the program. Append new messages at the END:
 ; installed catalogs refer to them by position. See README.txt.
 #language english
 #version 1
@@ -57,7 +57,7 @@ MSG_CLI_SUM
 ;
 ; Shell help. %s = program name and version. Keep the key words.
 MSG_CLI_USAGE
-%s - gives old icons the picture of a GlowIcon\nIconSwap <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwap <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwap <disk or drawer> UNDO                               take the last change back\nIconSwap <disk or drawer> EXPORT=<drawer>                    save its GlowIcons as a pack\nIconSwap <disk or drawer> PLANAR [FROM=<old icons>]          give GlowIcons a picture for 3.1\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwap: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwap opens its window.\nhttps://github.com/ChuckyGang/IconSwap\n
+%s - gives old icons the picture of a GlowIcon\nIconSwapGlow <disk or drawer> FROM=<GlowIcons> [FROM2=<more>]    show what would change\nIconSwapGlow <disk or drawer> FROM=<GlowIcons> REPLACE           change it\nIconSwapGlow <disk or drawer> UNDO                               take the last change back\nIconSwapGlow <disk or drawer> EXPORT=<drawer>                    save its GlowIcons as a pack\nIconSwapGlow <disk or drawer> PLANAR [FROM=<old icons>]          give GlowIcons a picture for 3.1\nWhich icons: DRAWERS (default) PROGRAMS DOCUMENTS DISKS\nDEFAULTS: the default icon where no name matches. NEWICONS: replace NewIcons too.\nDefault icons are in ENVARC:IconSwapGlow: def_drawer, def_tool, def_project, def_disk.\nWithout arguments IconSwapGlow opens its window.\nhttps://github.com/ChuckyGang/IconSwapGlow\n
 ;
 ;--------------------------------------------------------------------------
 ; Main window
@@ -155,7 +155,7 @@ No default icon for some of them. "Defaults..." is where you set them.
 ;
 ; %s = program name and version, %s = build date. Keep the address.
 MSG_ABOUT
-%s\nBuilt %s\n\nGives old icons the picture of a GlowIcon.\nPosition, window, tooltypes and default tool stay as they are.\n\nhttps://github.com/ChuckyGang/IconSwap
+%s\nBuilt %s\n\nGives old icons the picture of a GlowIcon.\nPosition, window, tooltypes and default tool stay as they are.\n\nhttps://github.com/ChuckyGang/IconSwapGlow
 ;
 ;--------------------------------------------------------------------------
 ; Choosing a drawer, choosing a picture

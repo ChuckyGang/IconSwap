@@ -1,12 +1,12 @@
 /* draw.c - see draw.h. */
-#ifdef ICONSWAP_HOST
+#ifdef ICONSWAPGLOW_HOST
 #include "amiga_compat.h"
 #endif
-#include "iconswap.h"
+#include "iconswapglow.h"
 #include "draw.h"
 #include "version.h"
 
-#ifndef ICONSWAP_HOST
+#ifndef ICONSWAPGLOW_HOST
 extern struct GfxBase *GfxBase;
 #define HAVE_WCP (GfxBase->LibNode.lib_Version >= 40)
 #else
@@ -125,7 +125,7 @@ LONG ask(struct Window *w, const char *body, const char *gadgets)
     struct EasyStruct es;
     es.es_StructSize   = sizeof(es);
     es.es_Flags        = 0;
-    es.es_Title        = (UBYTE *)ICONSWAP_VERTITLE;
+    es.es_Title        = (UBYTE *)ICONSWAPGLOW_VERTITLE;
     es.es_TextFormat   = (UBYTE *)body;
     es.es_GadgetFormat = (UBYTE *)gadgets;
     return EasyRequestArgs(w, &es, NULL, NULL);
@@ -199,7 +199,7 @@ void draw_pic(Env *e, struct RastPort *rp, const Pic *p, LONG x, LONG y, LONG w,
             if (!known[c]) {
                 known[c] = 1;
                 if (c == p->transp) map[c] = (UBYTE)e->pen[BACKGROUNDPEN];
-#ifdef ICONSWAP_HOST
+#ifdef ICONSWAPGLOW_HOST
                 else if (p->screenpens && c < 4) map[c] = c;
 #else
                 else if (p->screenpens) map[c] = c;           /* just what Workbench shows */
