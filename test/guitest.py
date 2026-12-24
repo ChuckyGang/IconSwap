@@ -46,6 +46,14 @@ for size in ('800x600', '640x256'):
     os.environ['ICONSWAP_DEFAULTS'] = '/nonexistent/x'
     gui(tmp, size, start + key + ['gadid %d' % PICK, 'wclick 40 60', 'gadid 6', 'esc'])
     assert not os.path.exists('/nonexistent')
+    # the window with the default icons: fill, choose for a program, clear; a cleared default is gone from the list
+    defs = os.environ['ICONSWAP_DEFAULTS'] = os.path.join(tmp, 'defs2'); rd = lambda *p: open(os.path.join(*p), 'rb').read()
+    gui(tmp, size, ['gadid 19', 'expect Default icons', 'gadid 20', 'set 2 ' + g, 'expect Default icons', 'esc'])
+    assert sorted(os.listdir(defs)) == ['def_drawer.info', 'def_tool.info'] and rd(defs, 'def_drawer.info') == rd(g, 'def_drawer.info')
+    gui(tmp, size, ['gadid 19', 'gadid 13', 'gadid 3', 'set 2 ' + g, 'wclick 130 60', 'enter', 'gadid 21'])
+    assert rd(defs, 'def_tool.info') == rd(g, 'Ed.info')
+    gui(tmp, size, start[:2] + key + ['gadid 13', 'gadid 19', 'gadid 12', 'esc', 'wclick 60 100', 'gadid %d' % REPLACE])
+    assert os.listdir(defs) == ['def_tool.info'] and c.snap(fix) == before
     # cancel, about, empty choices, quit
     gui(tmp, size, start + ['gadid %d' % PICK, 'expect Now', ] if 0 else start + key + ['gadid %d' % PICK, 'expect Pick an icon', 'esc',
         'gadid %d' % GENERIC, 'gadid %d' % TICKALL, 'gadid 18', 'expect github.com/ChuckyGang/IconSwap', 'esc', 'wclick 9 5'])

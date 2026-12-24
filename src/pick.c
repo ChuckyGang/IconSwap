@@ -333,7 +333,7 @@ static void pw_select(struct PicWin *p, LONG i)
     pw_info(p);
 }
 
-Coll *pick_icon(Env *e, Swap *s, UBYTE kind)
+Coll *pick_icon(Env *e, Swap *s, UBYTE kind, BOOL defbtn)
 {
     static const UBYTE kinds[5] = { K_DRAWERS, K_PROGRAMS, K_DOCUMENTS, K_DISKS, 0 };
     const char *labels[6];
@@ -377,7 +377,7 @@ Coll *pick_icon(Env *e, Swap *s, UBYTE kind)
     h = (ww - e->bl - e->br - 4 * PAD) / 3;
     if (h > 160) h = 160;
     g = mk(e, g, BUTTON_KIND, GS(MSG_BTN_USE), P_USE, PLACETEXT_IN, e->bl + PAD, y, h, bh, 0, 0, 0, 0, 0, 0);
-    g = mk(e, g, BUTTON_KIND, GS(MSG_BTN_DEFAULT), P_DEFAULT, PLACETEXT_IN, (ww - h) / 2, y, h, bh, 0, 0, 0, 0, 0, 0);
+    if (defbtn) g = mk(e, g, BUTTON_KIND, GS(MSG_BTN_DEFAULT), P_DEFAULT, PLACETEXT_IN, (ww - h) / 2, y, h, bh, 0, 0, 0, 0, 0, 0);
     g = mk(e, g, BUTTON_KIND, GS(MSG_BTN_CANCEL), P_CANCEL, PLACETEXT_IN, ww - e->br - PAD - h, y, h, bh, 0, 0, 0, 0, 0, 0);
     wh = y + bh + PAD + e->bb;
     if (g) p->l.w = win_open(e, GS(MSG_TITLE_PICK), ww, wh, gl);
@@ -454,5 +454,75 @@ Coll *pick_icon(Env *e, Swap *s, UBYTE kind)
     pw_drop_pics(p, TRUE);
     mem_free(p->cell);
     mem_free(p);
+    return res;
+}
+
+/* ---- the default icons ------------------------------------------------------ */
+enum { F_CLEAR = 10, F_FILL = 20, F_OK };           /* and ICT_... = choose */
+
+LONG default_icons(Env *e, Swap *s, const char *note)
+{
+    static const UBYTE type[5] = { ICT_DRAWER, ICT_TOOL, ICT_PROJECT, ICT_DISK, ICT_TRASH };
+    static const LONG label[5] = { MSG_DRAWERS, MSG_PROGRAMS, MSG_DOCUMENTS, MSG_DISKS, MSG_TRASHCAN };
+    struct Gadget *gl = NULL, *g, *clear[5];
+    struct Window *w;
+    LONG ww = e->scr->Width < 640 ? e->scr->Width : 640, x0 = e->bl + PAD, bh = e->fh + 4;
+    LONG cw = (ww - e->bl - e->br - 6 * PAD) / 5, py = e->bt + PAD + e->fh + 1, ph = 62;
+    LONG y = py + ph + PAD, ty, bw, i, res = -1;
+    char msg[200];
+    is_strlcpy(msg, note ? note : GS(MSG_DEFAULTS_HELP), sizeof(msg));
+    g = CreateContext(&gl);
+    for (i = 0; i < 5; i++) {
+        g = mk(e, g, BUTTON_KIND, GS(MSG_BTN_CHOOSE), type[i], PLACETEXT_IN, x0 + i * (cw + PAD), y, cw, bh, 0, 0, 0, 0, 0, 0);
+        g = clear[i] = mk(e, g, BUTTON_KIND, GS(MSG_BTN_CLEAR), (UWORD)(F_CLEAR + type[i]), PLACETEXT_IN, x0 + i * (cw + PAD), y + bh + 2, cw, bh,
+                          GA_Disabled, !s->def[type[i]].path, 0, 0, 0, 0);
+    }
+    ty = y + 2 * bh + 2 + PAD;
+    y = ty + e->fh + PAD;
+    bw = textw(e, GS(MSG_BTN_FILL)) + 20;
+    g = mk(e, g, BUTTON_KIND, GS(MSG_BTN_FILL), F_FILL, PLACETEXT_IN, x0, y, bw, bh, 0, 0, 0, 0, 0, 0);
+    g = mk(e, g, BUTTON_KIND, GS(MSG_OK), F_OK, PLACETEXT_IN, ww - e->br - PAD - cw, y, cw, bh, 0, 0, 0, 0, 0, 0);
+    w = g ? win_open(e, GS(MSG_TITLE_DEFAULTS), ww, y + bh + PAD + e->bb, gl) : NULL;
+    if (!w) { if (gl) FreeGadgets(gl); return 0; }
+    for (;;) {
+        struct RastPort *rp = w->RPort;
+        struct IntuiMessage *m;
+        BOOL draw = FALSE;
+        for (i = 0; i < 5; i++) {
+            LONG x = x0 + i * (cw + PAD);
+            Pic *p = s->def[type[i]].path ? load_pic(s->def[type[i]].path) : NULL;
+            text(e, rp, e->pen[TEXTPEN], x, e->bt + PAD, cw, GS(label[i]), FALSE);
+            box(e, rp, x, py, cw, ph);
+            draw_pic(e, rp, p, x + 2, py + 2, cw - 4, ph - 4);
+            pic_free(p);
+        }
+        fill(rp, e->pen[BACKGROUNDPEN], x0, ty, ww - e->br - PAD - x0, e->fh);
+        text(e, rp, e->pen[TEXTPEN], x0, ty, ww - e->br - PAD - x0, msg, FALSE);
+        while (res < 0 && !draw) {
+            WaitPort(w->UserPort);
+            while (res < 0 && !draw && (m = GT_GetIMsg(w->UserPort)) != NULL) {
+                ULONG cls = m->Class;
+                UWORD code = m->Code;
+                struct Gadget *gad = (struct Gadget *)m->IAddress;
+                GT_ReplyIMsg(m);
+                if (cls == IDCMP_CLOSEWINDOW || (cls == IDCMP_VANILLAKEY && (code == 27 || code == 13))) res = 0;
+                else if (cls == IDCMP_REFRESHWINDOW) { GT_BeginRefresh(w); GT_EndRefresh(w, TRUE); draw = TRUE; }
+                else if (cls == IDCMP_GADGETUP) {
+                    UWORD id = gad->GadgetID;
+                    if (id == F_OK) res = 0;
+                    else if (id == F_FILL) res = DEF_FILL;
+                    else if (id <= ICT_TRASH) res = id;
+                    else {
+                        if (!swap_clear_default(s, (UBYTE)(id - F_CLEAR))) plat_error(msg, sizeof(msg));
+                        for (i = 0; i < 5; i++) gad_set(clear[i], w, GA_Disabled, !s->def[type[i]].path);
+                        draw = TRUE;
+                    }
+                }
+            }
+        }
+        if (res >= 0) break;
+    }
+    CloseWindow(w);
+    FreeGadgets(gl);
     return res;
 }

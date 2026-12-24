@@ -315,7 +315,9 @@ void swap_match(Swap *s, UBYTE generic)
     for (t = 0; t <= ICT_TRASH; t++) gen[t] = swap_generic(s, t);
     for (i = 0; i < s->nitem; i++) {
         Item *it = s->item[i];
-        Coll *was = it->coll;
+        Coll *was;
+        if (it->coll && !it->coll->path) { it->coll = NULL; it->how = HOW_NONE; it->tick = 0; }   /* a default that was cleared */
+        was = it->coll;
         if (it->done || it->how == HOW_PICKED) continue;      /* the user's choice stays */
         it->how = HOW_NONE;
         it->coll = find_name(s, it->name, it->hash, it->type, it->path);
@@ -323,6 +325,41 @@ void swap_match(Swap *s, UBYTE generic)
         else if ((generic & it->kind) && gen[it->type]) { it->coll = gen[it->type]; it->how = HOW_GENERIC; }
         if (it->coll != was) it->tick = it->coll && it->fmt == FMT_OLD;         /* NewIcons have colours: ask first */
     }
+}
+
+BOOL swap_clear_default(Swap *s, UBYTE type)
+{
+    if (s->def[type].path && !plat_delete(s->defpath[type])) return FALSE;
+    load_default(s, type);
+    return TRUE;
+}
+
+LONG swap_fill_defaults(Swap *s, const char *dir)
+{
+    Swap *f = (Swap *)mem_alloc(sizeof(Swap));
+    LONG n = -1;
+    UBYTE t;
+    ULONG i;
+    if (!f) return -1;
+    f->progress = s->progress;
+    f->ud = s->ud;
+    if (swap_collect(f, dir, 0)) {
+        n = 0;
+        for (t = 1; t <= ICT_TRASH && !f->stopped; t++) {
+            Coll *c = NULL;
+            if (s->def[t].path) continue;
+            for (i = 0; i < f->ncoll; i++) {
+                if (t == ICT_DISK && !is_stricmp(f->coll[i]->name, "def_harddisk.info")) { c = f->coll[i]; break; }
+                if (!c && !is_stricmp(f->coll[i]->name, defname[t])) c = f->coll[i];
+            }
+            if (!c) continue;
+            if (!swap_set_default(s, t, c)) { n = -1; break; }
+            n++;
+        }
+    }
+    swap_free(f);
+    mem_free(f);
+    return n;
 }
 
 /* ---- replace and undo ------------------------------------------------------ */

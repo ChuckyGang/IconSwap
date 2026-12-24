@@ -110,7 +110,7 @@ MSG_BTN_PICK
 Pick icon...
 ;
 MSG_BTN_GENERIC
-Default icon
+Use default
 ;
 MSG_BTN_TICKALL
 Tick all
@@ -148,10 +148,10 @@ MSG_TICK_FIRST
 No icons are ticked.
 ;
 MSG_PICK_FIRST
-Nothing found for this icon. Use "Pick icon..." or "Default icon".
+Nothing found for this icon. Use "Pick icon..." or "Use default".
 ;
 MSG_NO_GENERIC
-No default icon for some of them. "Pick icon..." has a button "Make default".
+No default icon for some of them. "Default icons..." is where you set them.
 ;
 ; %s = program name and version, %s = build date. Keep the address.
 MSG_ABOUT
@@ -208,4 +208,30 @@ Default for %s now: %s
 ; %s = the file, %s = why
 MSG_DEFAULT_FAIL
 Cannot write %s: %s
+;
+; button in the main window, and the window it opens
+MSG_BTN_DEFAULTS
+Default icons...
+;
+MSG_TITLE_DEFAULTS
+Default icons
+;
+MSG_TRASHCAN
+Trashcan
+;
+MSG_BTN_CLEAR
+Clear
+;
+MSG_BTN_FILL
+Fill the empty ones from...
+;
+MSG_DEFAULTS_HELP
+Used for icons that have no match in the collection.
+;
+; %lu = how many default icons were found
+MSG_FILLED
+%lu default icons found and set.
+;
+MSG_FILLED_NONE
+No more def_ icons found there. Use "Choose..." to pick them yourself.
 ;

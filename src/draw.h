@@ -67,6 +67,10 @@ LONG  list_at(List_ *l, LONG mx, LONG my);             /* which thing, -1 = none
 
 /* pick.c.  Both FALSE when cancelled. */
 BOOL  pick_dir(Env *e, const char *title, char *path, ULONG size);
-Coll *pick_icon(Env *e, Swap *s, UBYTE kind);
+Coll *pick_icon(Env *e, Swap *s, UBYTE kind, BOOL defbtn);   /* defbtn: with "Make default" */
+/* The default icons.  Returns 0 = done, DEF_FILL, or the type (ICT_...) to
+ * choose a picture for: the caller does that and opens it again. */
+#define DEF_FILL 100
+LONG  default_icons(Env *e, Swap *s, const char *note);
 
 #endif

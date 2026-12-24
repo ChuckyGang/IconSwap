@@ -41,9 +41,13 @@ What an icon gets:
 IconSwap comes without icons of its own. You choose which ones are your
 defaults, and it remembers them:
 
-1. Click a line and press **Pick icon...**
-2. Click a picture and press **Make default**. It is now the default for the kind
-   that is shown at the top left (Drawers, Programs...).
+* **Default icons...** shows them, one for each kind. **Choose...** picks one from
+  the collection as pictures, **Clear** removes it.
+* **Fill the empty ones from...** looks through a drawer or disk, for example a
+  Workbench with GlowIcons, and takes the default icons it has (`def_drawer`,
+  `def_tool`...). The ones you have set already stay.
+* In the **Pick icon...** window, **Make default** makes the picture you clicked
+  the default for the kind shown at the top left.
 
 They are ordinary icon files in the drawer `ENVARC:IconSwap`, so you can also
 copy a GlowIcon there yourself, with one of these names:

@@ -147,6 +147,10 @@ typedef struct Swap {
 void  swap_init(Swap *s);
 /* Keep this picture as the default for the type.  FALSE = plat_error(). */
 BOOL  swap_set_default(Swap *s, UBYTE type, const Coll *c);
+BOOL  swap_clear_default(Swap *s, UBYTE type);           /* swap_match afterwards */
+/* Take the missing defaults from the def_ icons below dir.  Returns how
+ * many, -1 = cannot read or write. */
+LONG  swap_fill_defaults(Swap *s, const char *dir);
 void  swap_free(Swap *s);
 void  swap_free_items(Swap *s);
 void  swap_free_coll(Swap *s);

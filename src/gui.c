@@ -5,8 +5,8 @@
  *   Icons  <drawers with GlowIcons>      [Choose...] [Add...]
  *   [x] Drawers [ ] Programs ...
  *   the old icons, ticked = will be replaced   |  Now    New
- *   [Pick icon...] [Default icon] [Tick all] [Untick all]
- *   [Replace] [Undo] [About...]
+ *   [Pick icon...] [Use default] [Tick all] [Untick all]
+ *   [Replace] [Undo] [Default icons...] [About...]
  *   status line
  */
 #ifdef ICONSWAP_HOST
@@ -21,13 +21,13 @@
 
 enum { G_SCROLL = 1, G_FIX, G_FIXCHOOSE, G_ICONS, G_ICONSCHOOSE, G_ICONSADD,
        G_DRAWERS, G_PROGRAMS, G_DOCUMENTS, G_DISKS, G_GENERIC,
-       G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_ABOUT };
+       G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_ABOUT, G_DEFAULTS };
 
 struct Gui {
     Env  *e;
     Swap *s;
     List_ l;
-    struct Gadget *gl, *g_fix, *g_icons, *g_gad[G_ABOUT + 1];
+    struct Gadget *gl, *g_fix, *g_icons, *g_gad[G_DEFAULTS + 1];
     Item **row;                         /* the icons of the chosen kinds */
     LONG  cur, anchor;
     UBYTE kinds;
@@ -50,11 +50,11 @@ static void set_status(struct Gui *g, const char *s)
 static void show_counts(struct Gui *g)
 {
     char b[200];
-    LONG i, t = 0, sel = 0;
+    LONG i, t = 0, sel = 0, have = 0;
     ULONG n;
-    for (i = 0; i < g->l.total; i++) { t += g->row[i]->tick; sel += g->row[i]->sel; }
+    for (i = 0; i < g->l.total; i++) { t += g->row[i]->tick; sel += g->row[i]->sel; have += g->row[i]->coll != NULL; }
     if (!g->s->root[0]) { set_status(g, GS(MSG_HELP_FIX)); return; }
-    if (!g->s->ncoll && !t) { set_status(g, GS(MSG_HELP_ICONS)); return; }
+    if (!g->s->ncoll && g->l.total && !have) { set_status(g, GS(MSG_HELP_ICONS)); return; }
     snprintf(b, sizeof(b), GS(MSG_COUNTS), (unsigned long)g->l.total, (unsigned long)t, (unsigned long)g->s->nglow);
     n = strlen(b);
     if (sel > 1 && n < sizeof(b) - 2) { b[n++] = ' '; snprintf(b + n, sizeof(b) - n, GS(MSG_COUNT_SEL), (unsigned long)sel); }
@@ -195,7 +195,7 @@ static void busy(struct Gui *g, BOOL on)
 {
     LONG i;
     g->tick = 0;
-    for (i = 0; i <= G_ABOUT; i++) gad_set(g->g_gad[i], g->l.w, GA_Disabled, on);
+    for (i = 0; i <= G_DEFAULTS; i++) gad_set(g->g_gad[i], g->l.w, GA_Disabled, on);
     if (!on) buttons(g);
 #ifndef ICONSWAP_HOST
     {
@@ -276,7 +276,7 @@ static void use_icon(struct Gui *g, BOOL generic)
     for (i = 0; i < g->l.total; i++) if (g->row[i]->sel && !g->row[i]->done) n++;
     if (!n) { set_status(g, GS(MSG_SELECT_FIRST)); return; }
     if (!generic) {
-        c = pick_icon(g->e, g->s, g->cur >= 0 ? g->row[g->cur]->kind : K_DRAWERS);
+        c = pick_icon(g->e, g->s, g->cur >= 0 ? g->row[g->cur]->kind : K_DRAWERS, TRUE);
         swap_match(g->s, g->generic ? 0xFF : 0);              /* there may be new defaults */
         if (!c) { redraw(g); return; }
     }
@@ -291,6 +291,38 @@ static void use_icon(struct Gui *g, BOOL generic)
     }
     redraw(g);
     if (missing) set_status(g, GS(MSG_NO_GENERIC));
+}
+
+static void defaults(struct Gui *g)
+{
+    static char last[IS_PATHLEN];
+    char note[300], why[100], p[IS_PATHLEN];
+    LONG act, n;
+    BOOL say = FALSE;
+    while ((act = default_icons(g->e, g->s, say ? note : NULL)) != 0) {
+        say = FALSE;
+        if (act == DEF_FILL) {
+            is_strlcpy(p, last, sizeof(p));
+            if (!pick_dir(g->e, GS(MSG_TITLE_ICONS), p, sizeof(p))) continue;
+            is_strlcpy(last, p, sizeof(last));
+            busy(g, TRUE);
+            n = swap_fill_defaults(g->s, p);
+            busy(g, FALSE);
+            say = TRUE;
+            if (n > 0) snprintf(note, sizeof(note), GS(MSG_FILLED), (unsigned long)n);
+            else if (!n) is_strlcpy(note, GS(MSG_FILLED_NONE), sizeof(note));
+        } else {
+            Coll *c;
+            if (!g->s->ncoll) choose_icons(g, FALSE);           /* pictures to choose from */
+            if (!g->s->ncoll) continue;
+            c = pick_icon(g->e, g->s, type_kind((UBYTE)act), FALSE);
+            if (!c) continue;
+            n = swap_set_default(g->s, (UBYTE)act, c) ? 1 : -1;
+        }
+        if (n < 0) { say = TRUE; plat_error(why, sizeof(why)); is_strlcpy(note, why, sizeof(note)); }
+    }
+    swap_match(g->s, g->generic ? 0xFF : 0);
+    redraw(g);
 }
 
 static void result(struct Gui *g, LONG msg, ULONG n, ULONG failed, const char *err)
@@ -434,14 +466,16 @@ static void gadget(struct Gui *g, struct Gadget *gad)
     case G_REPLACE: replace(g); break;
     case G_UNDO:    undo(g); break;
     case G_ABOUT:   about(g); break;
+    case G_DEFAULTS: defaults(g); break;
     }
 }
 
 static BOOL build(struct Gui *g)
 {
     static const LONG kl[5] = { MSG_DRAWERS, MSG_PROGRAMS, MSG_DOCUMENTS, MSG_DISKS, MSG_GENERIC };
-    static const LONG bl[7] = { MSG_BTN_PICK, MSG_BTN_GENERIC, MSG_BTN_TICKALL, MSG_BTN_UNTICKALL,
-                                MSG_BTN_REPLACE, MSG_BTN_UNDO, MSG_BTN_ABOUT };
+    static const LONG bl[8] = { MSG_BTN_PICK, MSG_BTN_GENERIC, MSG_BTN_TICKALL, MSG_BTN_UNTICKALL,
+                                MSG_BTN_REPLACE, MSG_BTN_UNDO, MSG_BTN_DEFAULTS, MSG_BTN_ABOUT };
+    static const UBYTE id[8] = { G_PICK, G_USEGENERIC, G_TICKALL, G_UNTICKALL, G_REPLACE, G_UNDO, G_DEFAULTS, G_ABOUT };
     Env *e = g->e;
     struct Gadget *p;
     LONG x0 = e->bl + PAD, right, x, y, bh = e->fh + 4, lw, cw, aw, i, bw, wh, by, ch = bh < 11 ? 11 : bh;
@@ -475,10 +509,10 @@ static BOOL build(struct Gui *g)
 
     g->statusy = wh - e->bb - PAD - e->fh;
     by = g->statusy - 2 * (bh + PAD);
-    for (i = 0; i < 7; i++) {
-        LONG n = i < 4 ? 4 : 3, k = i < 4 ? i : i - 4;
-        bw = (right - x0 - (n - 1) * PAD) / n;
-        p = g->g_gad[G_PICK + i] = mk(e, p, BUTTON_KIND, GS(bl[i]), (UWORD)(G_PICK + i), PLACETEXT_IN,
+    for (i = 0; i < 8; i++) {
+        LONG k = i & 3;
+        bw = (right - x0 - 3 * PAD) / 4;
+        p = g->g_gad[id[i]] = mk(e, p, BUTTON_KIND, GS(bl[i]), id[i], PLACETEXT_IN,
                  x0 + k * (bw + PAD), by + (i < 4 ? 0 : bh + PAD), bw, bh, GA_Disabled, i < 6, 0, 0, 0, 0);
     }
 
